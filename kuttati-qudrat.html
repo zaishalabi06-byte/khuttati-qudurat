@@ -1,0 +1,2124 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>خطتي للقدرات | مولّد خطط المذاكرة الذكية - مخيم القدرات</title>
+    <!-- تحميل خط Cairo العربي -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        /* إخفاء شريط التمرير الأفقي لأيام الخطة مع إبقاء التمرير سلسًا */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-blue-100 selection:text-blue-900">
+
+    <!-- الشريط العلوي (Navbar) -->
+    <header class="bg-[#0077c8] text-white border-b border-blue-700 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- الهوية النظيفة: خطتي للقدرات -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-white text-[#0077c8] flex items-center justify-center font-black text-xl shadow-xs shrink-0">
+                    ✓
+                </div>
+
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-black text-lg sm:text-xl text-white tracking-tight">خطتي للقدرات</span>
+                        <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-white/20 text-white border border-white/30">
+                            مجانية لمشتركي المخيم
+                        </span>
+                    </div>
+                    <p class="text-xs text-blue-100 hidden md:block">تنظيم مذاكرة القدرات المحوسب (تأسيس + مسار المية + الأسبوع النهائي)</p>
+                </div>
+            </div>
+
+            <!-- أزرار الهيدر -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <a href="https://learn.dalilk.com/app/qs-camp/programs" target="_blank" rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 transition">
+                    <span>🎓</span>
+                    <span>منصة دليلك ↗</span>
+                </a>
+                <button type="button" id="newPlanHeaderBtn"
+                    class="hidden text-xs sm:text-sm font-extrabold px-3.5 py-2 rounded-xl bg-white text-[#0077c8] hover:bg-blue-50 transition cursor-pointer shadow-xs">
+                    تعديل الهدف / خطة جديدة
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- حاوية الإشعارات الفورية (Toast) -->
+    <div id="toastContainer" class="fixed bottom-5 left-5 right-5 sm:left-auto sm:right-6 sm:w-96 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 sm:py-10">
+
+        <!-- =========================================================
+             الشاشة 1: شاشة الإعداد الذكية (Onboarding)
+             ========================================================= -->
+        <section id="onboardingScreen" class="max-w-3xl mx-auto animate-fade-in">
+            <div class="text-center mb-8">
+                <span class="inline-block text-xs font-extrabold px-3.5 py-1.5 rounded-full bg-blue-50 text-blue-600 border border-blue-200 mb-3">
+                    مجانية بالكامل لمشتركي مخيم القدرات • شروحات وتدريبات مرتبة بالروابط المباشرة
+                </span>
+                <h1 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight mb-3">
+                    خطتك الذكية للوصول لدرجتك المستهدفة في القدرات
+                </h1>
+                <p class="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto">
+                    اختر الدرجة التي تطمح لها وساعات مذاكرتك اليومية، وسنرتّب لك دروس التأسيس، مسار المية، والأسبوع النهائي تلقائيًا بالشروحات وتحتها تدريباتها.
+                </p>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-6">
+                <!-- اسم الطالب -->
+                <div>
+                    <label for="studentNameInput" class="block text-sm font-extrabold text-slate-800 mb-2">اسمك (اختياري)</label>
+                    <input type="text" id="studentNameInput" placeholder="مثال: سارة، عبدالله..."
+                        class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/25 focus:border-blue-600 text-sm transition">
+                </div>
+
+                <!-- 1. اختيار الدرجة المستهدفة -->
+                <div>
+                    <span class="block text-sm font-extrabold text-slate-800 mb-2.5">ما الدرجة التي تطمح لتحقيقها؟</span>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="targetGoalGroup">
+                        <button type="button" data-goal="80"
+                            class="goal-card active text-right p-4 rounded-2xl border-2 border-blue-600 bg-blue-50/70 transition cursor-pointer">
+                            <div class="flex items-center justify-between font-black text-lg text-blue-600 mb-1">
+                                <span>+80</span>
+                                <span class="check-icon text-sm">✓</span>
+                            </div>
+                            <p class="text-xs text-slate-600 leading-relaxed m-0">التأسيس (٣ أسابيع) + الأسبوع النهائي قبل الاختبار.</p>
+                        </button>
+
+                        <button type="button" data-goal="90"
+                            class="goal-card text-right p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-blue-300 transition cursor-pointer">
+                            <div class="flex items-center justify-between font-black text-lg text-blue-600 mb-1">
+                                <span>+90</span>
+                                <span class="check-icon text-sm"></span>
+                            </div>
+                            <p class="text-xs text-slate-600 leading-relaxed m-0">التأسيس + الشهر ١ (طريقك لـ٩٠) + الأسبوع النهائي.</p>
+                        </button>
+
+                        <button type="button" data-goal="95"
+                            class="goal-card text-right p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-blue-300 transition cursor-pointer">
+                            <div class="flex items-center justify-between font-black text-lg text-blue-600 mb-1">
+                                <span>+95</span>
+                                <span class="check-icon text-sm"></span>
+                            </div>
+                            <p class="text-xs text-slate-600 leading-relaxed m-0">التأسيس + الشهر ١ و٢ (من ٩٠ لـ٩٥) + الأسبوع النهائي.</p>
+                        </button>
+
+                        <button type="button" data-goal="100"
+                            class="goal-card text-right p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-blue-300 transition cursor-pointer">
+                            <div class="flex items-center justify-between font-black text-lg text-blue-600 mb-1">
+                                <span>100</span>
+                                <span class="check-icon text-sm"></span>
+                            </div>
+                            <p class="text-xs text-slate-600 leading-relaxed m-0">المسار الكامل: التأسيس + الأشهر ١ و٢ و٣ + الأسبوع النهائي.</p>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. ساعات المذاكرة اليومية -->
+                <div>
+                    <span class="block text-sm font-extrabold text-slate-800 mb-2.5">
+                        كم ساعة ستذاكر يوميًا؟ <span class="text-xs font-semibold text-slate-500">(اليوم القياسي في المنصة = ٣ ساعات)</span>
+                    </span>
+                    <div class="grid grid-cols-4 gap-2" id="hoursGroup">
+                        <button type="button" data-hours="1" class="hour-btn py-2.5 px-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-extrabold text-slate-700 hover:bg-slate-50 transition cursor-pointer">1 ساعة</button>
+                        <button type="button" data-hours="1.5" class="hour-btn py-2.5 px-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-extrabold text-slate-700 hover:bg-slate-50 transition cursor-pointer">1.5 ساعة</button>
+                        <button type="button" data-hours="2" class="hour-btn py-2.5 px-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-extrabold text-slate-700 hover:bg-slate-50 transition cursor-pointer">2 ساعتان</button>
+                        <button type="button" data-hours="3" class="hour-btn active py-2.5 px-2 rounded-xl border-2 border-blue-600 bg-blue-50 text-xs sm:text-sm font-extrabold text-blue-700 transition cursor-pointer">3 ساعات (قياسي)</button>
+                        <button type="button" data-hours="4" class="hour-btn py-2.5 px-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-extrabold text-slate-700 hover:bg-slate-50 transition cursor-pointer">4 ساعات</button>
+                        <button type="button" data-hours="5" class="hour-btn py-2.5 px-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-extrabold text-slate-700 hover:bg-slate-50 transition cursor-pointer">5 ساعات</button>
+                        <button type="button" data-hours="6" class="hour-btn py-2.5 px-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-extrabold text-slate-700 hover:bg-slate-50 transition cursor-pointer">6 ساعات</button>
+                        <button type="button" data-hours="8" class="hour-btn py-2.5 px-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-extrabold text-slate-700 hover:bg-slate-50 transition cursor-pointer">8 ساعات (مكثف)</button>
+                    </div>
+                </div>
+
+                <!-- 3. عدد الأيام (تلقائي + يدوي) -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <label for="daysRangeInput" class="text-sm font-extrabold text-slate-800">
+                            إجمالي أيام الخطة (يتعدل تلقائيًا حسب ساعاتك، ويمكنك تعديله يدويًا):
+                        </label>
+                        <div class="bg-white border border-blue-200 rounded-xl px-3.5 py-1 font-black text-blue-600 text-lg">
+                            <span id="daysDisplayValue">28</span>
+                            <span class="text-xs font-bold text-slate-500">يوم</span>
+                        </div>
+                    </div>
+                    <input type="range" id="daysRangeInput" min="8" max="360" value="28" class="w-full accent-blue-600 cursor-pointer">
+                    <div id="autoCalcExplanation" class="mt-3 p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs font-bold text-sky-800 leading-relaxed">
+                        مسار +80 يتطلب ٢٨ جلسة قياسية (٣ ساعات/جلسة). بمعدل ٣ ساعات يوميًا ستُنهيه في ٢٨ يومًا (مع تخصيص آخر ٧ أيام للأسبوع النهائي).
+                    </div>
+                </div>
+
+                <button type="button" id="createPlanSubmitBtn"
+                    class="w-full py-4 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-black text-base sm:text-lg shadow-lg shadow-blue-600/25 transition flex items-center justify-center gap-2 cursor-pointer">
+                    <span>أنشئ خطتي الآن</span>
+                    <span>←</span>
+                </button>
+            </div>
+        </section>
+
+
+        <!-- =========================================================
+             الشاشة 2: لوحة المتابعة اليومية (Dashboard)
+             ========================================================= -->
+        <section id="dashboardScreen" class="hidden space-y-5 animate-fade-in">
+            
+            <!-- بطاقة الملخص والإحصائيات -->
+            <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-7 shadow-xs">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                            <h2 id="welcomeStudentTitle" class="text-xl sm:text-2xl font-black text-slate-900">أهلاً بك يا بطل</h2>
+                            <span id="goalBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-blue-50 text-blue-600 border border-blue-200">هدف +80</span>
+                            <span id="hoursBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">3 ساعات يوميًا</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-500">كل درس شرح يليه تدريبه مباشرةً، والأسبوع النهائي مجدول في آخر ٧ أيام قبل اختبارك.</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button type="button" id="downloadPdfBtn"
+                            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-extrabold shadow-xs transition cursor-pointer">
+                            <span>📄</span>
+                            <span>تحميل الخطة PDF (Checklist)</span>
+                        </button>
+                        <button type="button" id="openRescheduleBtn"
+                            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs sm:text-sm font-extrabold transition cursor-pointer">
+                            <span>🔄</span>
+                            <span>فاتني يوم — أعد توزيع المهام</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- تنبيه مجانية الخطة لمشتركي المخيم -->
+                <div class="mt-4 p-3 rounded-2xl bg-blue-50/80 border border-blue-200 text-xs sm:text-sm font-bold text-blue-900 flex items-center justify-between flex-wrap gap-2">
+                    <span>🎁 هذه الخطة متاحة مجانًا بالكامل لمشتركي مخيم القدرات في منصة دليلك — جميع الأيام مفتوحة بدون قيود.</span>
+                    <span id="totalSessionsBadge" class="text-xs font-extrabold text-blue-700"></span>
+                </div>
+
+                <!-- شريط التقدم العام -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-5 items-center">
+                    <div class="sm:col-span-2">
+                        <div class="flex justify-between items-center text-xs sm:text-sm font-extrabold mb-2">
+                            <span class="text-slate-700">نسبة إنجاز الخطة الكاملة</span>
+                            <span id="overallProgressText" class="text-blue-600">0%</span>
+                        </div>
+                        <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+                            <div id="overallProgressBar" class="h-full bg-gradient-to-l from-blue-600 to-sky-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                        <p id="tasksCountSummary" class="text-xs text-slate-500 mt-2">أنجزت 0 من أصل 0 درس وتدريب في خطتك</p>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 flex items-center justify-around text-center">
+                        <div>
+                            <span class="block text-[11px] font-bold text-slate-500">إجمالي الأيام</span>
+                            <span id="remainingDaysStat" class="text-xl font-black text-slate-900">28 يوم</span>
+                        </div>
+                        <div class="w-px h-8 bg-slate-200"></div>
+                        <div>
+                            <span class="block text-[11px] font-bold text-slate-500">إنجاز اليوم</span>
+                            <span id="todayProgressStat" class="text-xl font-black text-blue-600">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- شريط اختيار الأيام الأفقي -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-2xs">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold mb-2.5 px-1">
+                    <span class="text-slate-500">اختر اليوم لاستعراض دروسه وتدريباته (جميع الأيام مفتوحة مجانًا):</span>
+                    <span id="planLimitHint" class="text-blue-600"></span>
+                </div>
+                <div id="daysTabsContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+            </div>
+
+            <!-- الشبكة الرئيسية: مهام اليوم + المؤقت والتذكير -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+                
+                <!-- بطاقة مهام اليوم -->
+                <div class="lg:col-span-2 bg-white border border-slate-200 rounded-3xl p-5 sm:p-7 shadow-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                        <div>
+                            <span id="selectedDayPhaseBadge" class="inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-600 border border-blue-200 mb-1">مرحلة التأسيس</span>
+                            <h3 id="selectedDayTitle" class="text-lg sm:text-xl font-black text-slate-900">مهام اليوم 1</h3>
+                        </div>
+                        <span id="selectedDayDuration" class="text-xs font-extrabold px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700">
+                            ⏱️ المخصص لليوم: 3 ساعات
+                        </span>
+                    </div>
+
+                    <!-- قائمة الدروس والتدريبات -->
+                    <div id="tasksListContainer" class="space-y-2.5"></div>
+
+                    <!-- إضافة مهمة مخصصة -->
+                    <form id="customTaskForm" class="mt-6 pt-5 border-t border-slate-100 space-y-2.5">
+                        <div class="flex flex-col sm:flex-row gap-2.5">
+                            <input type="text" id="customTaskInput" placeholder="أضف درسًا أو تدريبًا إضافيًا لليوم..."
+                                class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/25 focus:border-blue-600 text-sm">
+                            <input type="url" id="customTaskUrlInput" placeholder="رابط الدرس في دليلك (اختياري)..."
+                                class="sm:w-64 px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/25 focus:border-blue-600 text-sm">
+                        </div>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold transition cursor-pointer">
+                            + إضافة مهمة لليوم
+                        </button>
+                    </form>
+                </div>
+
+                <!-- العمود الجانبي: المؤقت الذكي + التذكير اليومي -->
+                <div class="space-y-5">
+                    <!-- بطاقة المؤقت -->
+                    <div class="bg-gradient-to-b from-slate-900 to-slate-800 text-white rounded-3xl p-6 shadow-md">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-extrabold text-sky-400">مؤقت الجلسة الذكي</span>
+                            <button type="button" id="testSoundBtn"
+                                class="text-xs bg-white/10 hover:bg-white/20 px-2.5 py-1 rounded-lg text-slate-200 font-bold transition cursor-pointer">
+                                🔔 اختبار الصوت
+                            </button>
+                        </div>
+                        <p id="activeTimerTaskName" class="text-xs sm:text-sm text-slate-300 mb-4 line-clamp-2">اختر درسًا أو ابدأ جلسة تركيز</p>
+
+                        <div class="bg-white/5 border border-white/10 rounded-2xl p-4 text-center mb-4">
+                            <div id="timerDisplay" class="text-4xl sm:text-5xl font-black font-mono tracking-wider">25:00</div>
+                            <span id="timerStatusLabel" class="text-[11px] text-slate-400 mt-1 block">جاهز للانطلاق</span>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 mb-3">
+                            <button type="button" data-mins="15" class="preset-mins-btn py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-extrabold transition cursor-pointer">15 د</button>
+                            <button type="button" data-mins="25" class="preset-mins-btn py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-extrabold transition cursor-pointer">25 د</button>
+                            <button type="button" data-mins="45" class="preset-mins-btn py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-extrabold transition cursor-pointer">45 د</button>
+                        </div>
+
+                        <div class="flex gap-2">
+                            <button type="button" id="startPauseTimerBtn"
+                                class="flex-1 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-sm transition cursor-pointer">
+                                ابدأ المؤقت
+                            </button>
+                            <button type="button" id="resetTimerBtn"
+                                class="px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm transition cursor-pointer" title="إعادة ضبط">
+                                ↺
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- بطاقة التذكير اليومي -->
+                    <div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-xs space-y-3">
+                        <div class="flex items-center justify-between">
+                            <strong class="text-sm sm:text-base font-black text-slate-900">⏰ تذكير المذاكرة اليومي</strong>
+                            <span id="reminderActiveBadge" class="hidden text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-600 border border-blue-200">مفعّل</span>
+                        </div>
+                        <p class="text-xs text-slate-500 leading-relaxed">حدّد وقت مذاكرتك اليومي وسنذكّرك أو نضيفه مباشرة لتقويم Google.</p>
+                        <input type="time" id="dailyReminderTimeInput" value="16:00"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 font-extrabold text-sm text-slate-800">
+                        <div class="space-y-2 pt-1">
+                            <button type="button" id="enableReminderBtn"
+                                class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs sm:text-sm transition cursor-pointer">
+                                🔔 تفعيل إشعار التذكير
+                            </button>
+                            <button type="button" id="gcalReminderBtn"
+                                class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-xs sm:text-sm transition cursor-pointer">
+                                📅 أضف للتقويم (Google Calendar)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- =========================================================
+         نافذة إعادة الجدولة وتعديل الإعدادات
+         ========================================================= -->
+    <div id="rescheduleModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-black text-slate-900">إعادة الجدولة وتعديل الساعات</h3>
+                <button type="button" id="closeRescheduleBtn" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold cursor-pointer">✕</button>
+            </div>
+
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-5">
+                <div class="font-extrabold text-amber-950 text-sm mb-1">هل فاتتك مذاكرة اليوم؟ لا تقلق!</div>
+                <p class="text-xs text-amber-800 leading-relaxed mb-3">سنقوم بترحيل الدروس غير المكتملة من هذا اليوم وتوزيعها بذكاء على الأيام القادمة تلقائيًا.</p>
+                <button type="button" id="handleMissedDayBtn" class="w-full py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs sm:text-sm transition cursor-pointer">
+                    ترحيل مهام اليوم الفائت للأيام القادمة
+                </button>
+            </div>
+
+            <div class="border-t border-slate-100 pt-4 space-y-3">
+                <div>
+                    <label for="modalGoalSelect" class="block text-xs font-extrabold text-slate-700 mb-1">تعديل الهدف (الدرجة المستهدفة):</label>
+                    <select id="modalGoalSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-bold">
+                        <option value="80">+80 (التأسيس + الأسبوع النهائي)</option>
+                        <option value="90">+90 (التأسيس + الشهر ١ + الأسبوع النهائي)</option>
+                        <option value="95">+95 (التأسيس + الشهر ١ و٢ + الأسبوع النهائي)</option>
+                        <option value="100">100 (المسار الكامل: التأسيس + الأشهر ١ و٢ و٣ + الأسبوع النهائي)</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="modalHoursSelect" class="block text-xs font-extrabold text-slate-700 mb-1">تعديل ساعات المذاكرة اليومية (تتغير الأيام تلقائيًا):</label>
+                    <select id="modalHoursSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-bold">
+                        <option value="1">1 ساعة يوميًا</option>
+                        <option value="1.5">1.5 ساعة يوميًا</option>
+                        <option value="2">2 ساعتان يوميًا</option>
+                        <option value="3">3 ساعات يوميًا (القياسي)</option>
+                        <option value="4">4 ساعات يوميًا</option>
+                        <option value="5">5 ساعات يوميًا</option>
+                        <option value="6">6 ساعات يوميًا</option>
+                        <option value="8">8 ساعات يوميًا</option>
+                    </select>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" id="applySettingsUpdateBtn" class="flex-1 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm transition cursor-pointer">
+                        تحديث الخطة والأيام
+                    </button>
+                    <button type="button" id="cancelRescheduleBtn" class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition cursor-pointer">
+                        إلغاء
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         نافذة تعديل رابط الدرس
+         ========================================================= -->
+    <div id="editLinkModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-fade-in">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-lg font-black text-slate-900">تعديل رابط الدرس</h3>
+                <button type="button" id="closeEditLinkBtn" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold cursor-pointer">✕</button>
+            </div>
+            <p id="editLinkTaskTitle" class="text-xs font-extrabold text-blue-700 bg-blue-50 p-3 rounded-xl border border-blue-200 mb-4"></p>
+            <div class="space-y-3">
+                <div>
+                    <label for="lessonUrlField" class="block text-xs font-extrabold text-slate-700 mb-1">رابط الدرس في منصة دليلك:</label>
+                    <input type="url" id="lessonUrlField" dir="ltr" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm text-left">
+                </div>
+                <div class="flex gap-2 pt-1">
+                    <button type="button" id="saveEditedLinkBtn" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm transition cursor-pointer">
+                        حفظ الرابط
+                    </button>
+                    <button type="button" id="resetDefaultLinkBtn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer">
+                        استعادة الافتراضي
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         نافذة انتهاء المؤقت
+         ========================================================= -->
+    <div id="alarmCompleteModal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border-2 border-blue-600 text-center animate-fade-in">
+            <div class="text-4xl mb-3">🎉</div>
+            <h3 class="text-xl font-black text-slate-900 mb-2">أحسنت! انتهى وقت الجلسة</h3>
+            <p id="alarmCompletedTaskLabel" class="text-sm text-slate-600 mb-6 leading-relaxed"></p>
+            <div class="space-y-2.5">
+                <button type="button" id="markTimerTaskDoneBtn" class="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm transition cursor-pointer">
+                    ✓ تأشير الدرس كمكتمل وإيقاف التنبيه
+                </button>
+                <button type="button" id="closeAlarmOnlyBtn" class="w-full py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition cursor-pointer">
+                    إيقاف التنبيه فقط
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         المنطق البرمجي وقاعدة بيانات دروس منصة دليلك (المحوسب فقط)
+         ========================================================= -->
+    <script>
+        const DALILK_HOME = 'https://learn.dalilk.com/app/qs-camp/programs';
+
+        // 1. أسابيع التأسيس (3 أسابيع = 21 جلسة قياسية × 3 ساعات)
+        // مرتبة بدقة: الشرح (مراجعة الاختصار) وتحته تدريبه مباشرة
+        const FOUNDATION_SESSIONS = [
+            {
+                phase: 'التأسيس • الأسبوع ١ (بناء الأساس)',
+                sessionTitle: 'اليوم ١: ٧ اختصارات حتأسسك بالحساب + جولة التسخين',
+                lessons: [
+                    { title: 'اهلا بيك: كيف تهكر الكمي وكيف تهكر اللفظي + تحديد المستوى', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/nTrM/Wugw', type: 'lesson' },
+                    { title: 'مراجعة الاختصارات: اختصار الضرب بالاصابع', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/OFBg/XKjn', type: 'lesson' },
+                    { title: 'مراجعة الاختصارات: اختصار ضرب البديهيات', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/OFBg/0gqF', type: 'lesson' },
+                    { title: 'مراجعة الاختصارات: اختصار ضرب فوق العشرة', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/OFBg/Vbdx', type: 'lesson' },
+                    { title: 'مراجعة الاختصارات: اختصار ضرب بالاستغلال', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/OFBg/EyyP', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي الضرب', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/OFBg/cOJf', type: 'practice' },
+                    { title: 'مراجعة الاختصارات: اختصار قسمة الخطوط + الاستغلال العكسي', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/OFBg/moN5', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي القسمة بالخطوط', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/OFBg/Efst', type: 'practice' },
+                    { title: 'مراجعة الاختصارات: اختصار ترتيب العمليات', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/OFBg/Inz2', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي ترتيب العمليات', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/OFBg/woQ9', type: 'practice' },
+                    { title: 'اساسيات اللفظي: كلمات اليوم ١', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/OFBg/Stfq', type: 'lesson' },
+                    { title: 'اساسيات اللفظي: تطبيق اليوم ١', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/OFBg/U9Rd', type: 'practice' }
+                ]
+            },
+            {
+                phase: 'التأسيس • الأسبوع ١ (بناء الأساس)',
+                sessionTitle: 'اليوم ٢: حل كل اسئلة القطع باختصار واحد 🎯',
+                lessons: [
+                    { title: 'مراجعة الاختصارات: اختصار احصد + صيد الضمائر', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/OFBg/a5Ds', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي صيد الضمائر', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/OFBg/wi2v', type: 'practice' },
+                    { title: 'مراجعة الاختصارات: صيد المعنى', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/OFBg/dUC2', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي صيد المعنى', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/OFBg/uHYM', type: 'practice' },
+                    { title: 'مراجعة الاختصارات: اختصار صيد فهم الفقرة', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/OFBg/bRq4', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي صيد فهم الفقرة', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/OFBg/gRAG', type: 'practice' },
+                    { title: 'مراجعة الاختصارات: اختصار صيد المعلومة', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/OFBg/vjT6', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي صيد المعلومة وتحدي التشكيلة', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/OFBg/Vl2q', type: 'practice' },
+                    { title: 'اساسيات اللفظي: كلمات اليوم ٢', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/OFBg/gFmB', type: 'lesson' },
+                    { title: 'اساسيات اللفظي: تطبيق اليوم ٢', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/OFBg/47Yq', type: 'practice' }
+                ]
+            },
+            {
+                phase: 'التأسيس • الأسبوع ١ (بناء الأساس)',
+                sessionTitle: 'اليوم ٣: فك لغز الاحصاء والانماط 🧩',
+                lessons: [
+                    { title: 'مراجعة الاختصارات: اختصار الرسم البياني', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/OFBg/yPNc', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي الرسم البياني', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/OFBg/PXhD', type: 'practice' },
+                    { title: 'مراجعة الاختصارات: المدى والمنوال والوسيط', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/OFBg/3YXz', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي المقاييس الإحصائية', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/OFBg/7Bvg', type: 'practice' },
+                    { title: 'مراجعة الاختصارات: اختصار المتوسط الحسابي والأنماط', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/OFBg/pSvW', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي المتوسط الحسابي والأنماط', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/iEPk', type: 'practice' }
+                ]
+            },
+            {
+                phase: 'التأسيس • الأسبوع ١ (بناء الأساس)',
+                sessionTitle: 'اليوم ٤: ٤ اختصارات تعلن حرب الكسور 🔥',
+                lessons: [
+                    { title: 'مراجعة الاختصارات: اختصار تبسيط وضرب الكسور الاعتيادية', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/iEPk', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي تبسيط وضرب الكسور', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/iEPk', type: 'practice' },
+                    { title: 'مراجعة الاختصارات: اختصار قسمة الكسور الاعتيادية', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/iEPk', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي قسمة الكسور', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/iEPk', type: 'practice' },
+                    { title: 'اساسيات اللفظي: كلمات وتطبيق اليوم ٤', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/iEPk', type: 'practice' }
+                ]
+            },
+            {
+                phase: 'التأسيس • الأسبوع ١ (بناء الأساس)',
+                sessionTitle: 'اليوم ٥: ذاتي ١: الحساب المتقدم',
+                lessons: [
+                    { title: 'مراجعة الاختصارات: مراجعة الحساب المتقدم والكسور', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/iEPk', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تطبيق ذاتي ١ (الحساب المتقدم)', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/iEPk', type: 'practice' },
+                    { title: 'اساسيات اللفظي: كلمات وتطبيق اليوم ٥', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/iEPk', type: 'practice' }
+                ]
+            },
+            {
+                phase: 'التأسيس • الأسبوع ١ (بناء الأساس)',
+                sessionTitle: 'اليوم ٦: إجازة الجمعة (استراحة وتجديد نشاط)',
+                lessons: [
+                    { title: 'يوم راحة ومراجعة خفيفة لأهم اختصارات الأسبوع الأول', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/iEPk', type: 'lesson' }
+                ]
+            },
+            {
+                phase: 'التأسيس • الأسبوع ١ (بناء الأساس)',
+                sessionTitle: 'اليوم ٧: مراجعة الأسبوع الأول + التحدي الكبير',
+                lessons: [
+                    { title: 'مراجعة اختصارات الأسبوع الأول', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/iEPk', type: 'lesson' },
+                    { title: 'تحدي الأسبوع ١ — المراجعة الكبرى', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/iEPk', type: 'practice' }
+                ]
+            },
+            // الأسبوع ٢ (الأيام ٨ إلى ١٤)
+            {
+                phase: 'التأسيس • الأسبوع ٢ (الكسور والتناظر والنسبة)',
+                sessionTitle: 'اليوم ٨: كمل حرب الكسور: المقص يحسم ✂️',
+                lessons: [
+                    { title: 'مراجعة الاختصارات: اختصار مقارنة الاعتيادي', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/7kCv', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي مقارنة الاعتيادي', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/CQSZ', type: 'practice' },
+                    { title: 'مراجعة الاختصارات: اختصار جمع وطرح الاعتيادي', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/VDWk', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي جمع وطرح الاعتيادي', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/0ASi', type: 'practice' },
+                    { title: 'مراجعة الاختصارات: اختصار جمع وطرح العشري', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/yko9', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي جمع وطرح العشري', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/2FJP', type: 'practice' },
+                    { title: 'مراجعة الاختصارات: اختصار العشري بشكل اعتيادي', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/At3C', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي العشري بشكل اعتيادي', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/ijDx', type: 'practice' },
+                    { title: 'اساسيات اللفظي: كلمات اليوم ٧ و ٨', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/VZK0', type: 'lesson' },
+                    { title: 'اساسيات اللفظي: تطبيق اليوم ٧ و ٨', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/2jHu', type: 'practice' }
+                ]
+            },
+            {
+                phase: 'التأسيس • الأسبوع ٢ (الكسور والتناظر والنسبة)',
+                sessionTitle: 'اليوم ٩: ختم اختصارات القطع والتناظر بالقدرات 🤺',
+                lessons: [
+                    { title: 'مراجعة الاختصارات: هكر التناظر اللفظي بس باختصار واحد', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/v2w2', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي التناظر اللفظي (١ إلى ٦)', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/NImo', type: 'practice' },
+                    { title: 'مراجعة الاختصارات: اختصار انسب عنوان', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/rsko', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي احصد (صيد أنسب عنوان)', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/Y1g4', type: 'practice' },
+                    { title: 'مراجعة الاختصارات: اختصار علاقة الكلمات', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/AAPy', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي احصد (صيد العلاقات ١–٣)', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/OY6w', type: 'practice' },
+                    { title: 'اساسيات اللفظي: كلمات اليوم ٩', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/CjkT', type: 'lesson' },
+                    { title: 'اساسيات اللفظي: تطبيق اليوم ٩', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/jRQP', type: 'practice' }
+                ]
+            },
+            {
+                phase: 'التأسيس • الأسبوع ٢ (الكسور والتناظر والنسبة)',
+                sessionTitle: 'اليوم ١٠: افتك من ازمة النسبة والتناسب 💡',
+                lessons: [
+                    { title: 'مراجعة الاختصارات: اختصار مثلث النسبة وجيب النسبة', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/loei', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي مثلث النسبة وجيب النسبة', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/CoMH', type: 'practice' },
+                    { title: 'مراجعة الاختصارات: اختصار جيب الكل وجيب الجزء', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/hXa1', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي جيب الكل وجيب الجزء', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/m1Vg', type: 'practice' },
+                    { title: 'مراجعة الاختصارات: التناسب الطردي والعكسي وجيب المجهول', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/f66J', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي التناسب الطردي والعكسي والمجهول', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/wUTS', type: 'practice' },
+                    { title: 'اساسيات اللفظي: كلمات اليوم ١٠', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/pESm', type: 'lesson' },
+                    { title: 'اساسيات اللفظي: تطبيق اليوم ١٠', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/rVoA', type: 'practice' }
+                ]
+            },
+            {
+                phase: 'التأسيس • الأسبوع ٢ (الكسور والتناظر والنسبة)',
+                sessionTitle: 'اليوم ١١: اضمن الاسس والجذور باختصارات بلا حاسبة 🧠',
+                lessons: [
+                    { title: 'مراجعة الاختصارات: ايش هي الاسس؟ + ضرب وقسمة الاسس', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/MPG6', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي ضرب وقسمة الاسس', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/IcC2', type: 'practice' },
+                    { title: 'مراجعة الاختصارات: اس فوق الاس والرقم السالب وجمع ومقارنة الاسس', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/7pzf', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي اس فوق الاس والرقم السالب والمقارنة', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/QNN8', type: 'practice' },
+                    { title: 'مراجعة الاختصارات: اهم الجذور ومقارنة الجذور والجذر على شكل اس', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/GqLu', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي الجذور وتحويل الجذور الى اسس', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/OqHX', type: 'practice' }
+                ]
+            },
+            {
+                phase: 'التأسيس • الأسبوع ٢ (الكسور والتناظر والنسبة)',
+                sessionTitle: 'اليوم ١٢: تحدي العشري: خلّصه على راحتك ⏱️',
+                lessons: [
+                    { title: 'افهم وطبق: ضرب وقسمة الكسور العشرية', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/eCDh', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي ضرب وقسمة الكسور العشرية', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/m9hp', type: 'practice' },
+                    { title: 'افهم وطبق: مقارنة الكسور العشرية والتقريب + جرعة طاقة ⚡', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/0xpS', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي مقارنة الكسور العشرية والتقريب', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/v47q', type: 'practice' },
+                    { title: 'اساسيات اللفظي: كلمات اليوم ١١ و ١٢', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/bfcA', type: 'lesson' },
+                    { title: 'اساسيات اللفظي: تطبيق اليوم ١١ و ١٢', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/2w1b', type: 'practice' }
+                ]
+            },
+            {
+                phase: 'التأسيس • الأسبوع ٢ (الكسور والتناظر والنسبة)',
+                sessionTitle: 'اليوم ١٣: إجازة الجمعة',
+                lessons: [
+                    { title: 'ايش اسوي في يوم البريك؟', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/kQig', type: 'lesson' }
+                ]
+            },
+            {
+                phase: 'التأسيس • الأسبوع ٢ (الكسور والتناظر والنسبة)',
+                sessionTitle: 'اليوم ١٤: مراجعة الأسبوع الثاني',
+                lessons: [
+                    { title: 'فيديو مراجعة الأسبوع الثاني', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/KloE', type: 'lesson' },
+                    { title: 'تحدي الأسبوع ٢ — المراجعة الكبرى', url: 'https://learn.dalilk.com/app/qs-camp/programs/loBRk/41vo/YK6Z', type: 'practice' }
+                ]
+            },
+            // الأسبوع ٣ (الأيام ١٥ إلى ٢١)
+            {
+                phase: 'التأسيس • الأسبوع ٣ (المعادلات والهندسة واللفظي)',
+                sessionTitle: 'اليوم ١٥: ٤ اختصارات تفك لك أزمة المعادلات 🧩',
+                lessons: [
+                    { title: 'مراجعة الاختصارات: اختصار حل المعادلات والحل بالتجريب', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/Dv1I/nyre', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي حل المعادلات والحل بالتجريب', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/Dv1I/eC8e', type: 'practice' },
+                    { title: 'مراجعة الاختصارات: اختصار معادلات الكسور ومعادلات الاسس', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/Dv1I/loik', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي معادلات الكسور ومعادلات الأسس', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/Dv1I/bQ4y', type: 'practice' },
+                    { title: 'اساسيات اللفظي: كلمات اليوم ١٣ و ١٤', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/Dv1I/Xkio', type: 'lesson' },
+                    { title: 'اساسيات اللفظي: تطبيق اليوم ١٣ و ١٤', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/Dv1I/Qr7I', type: 'practice' }
+                ]
+            },
+            {
+                phase: 'التأسيس • الأسبوع ٣ (المعادلات والهندسة واللفظي)',
+                sessionTitle: 'اليوم ١٦: ٣ اختصارات تقفل لك اللفظي: دربك واشطح وكلهم إلا 🔒',
+                lessons: [
+                    { title: 'مراجعة الاختصارات: اختصار دربك (اكمال الجمل)', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/Dv1I/Kalr', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي دربك', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/Dv1I/53Z1', type: 'practice' },
+                    { title: 'مراجعة الاختصارات: اختصار اشطح (الخطأ السياقي)', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/Dv1I/Az1X', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي اشطح', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/Dv1I/YHjC', type: 'practice' },
+                    { title: 'مراجعة الاختصارات: اختصار كلهم ــــ إلا ــــ', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/Dv1I/gsSO', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي كلهم ــــ إلا ــــ', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/Dv1I/NtcN', type: 'practice' },
+                    { title: 'اساسيات اللفظي: كلمات اليوم ١٥ و ١٦', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/Dv1I/PDvb', type: 'lesson' },
+                    { title: 'اساسيات اللفظي: تطبيق اليوم ١٥ و ١٦', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/Dv1I/7vDV', type: 'practice' }
+                ]
+            },
+            {
+                phase: 'التأسيس • الأسبوع ٣ (المعادلات والهندسة واللفظي)',
+                sessionTitle: 'اليوم ١٧: لا تخلي المساحات عقدتك: الجزء المظلل ينحل 💪🏻',
+                lessons: [
+                    { title: 'مراجعة الاختصارات: اختصار مساحة المثلث والدائرة', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/Dv1I/ZUtU', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي مساحة المثلث والدائرة', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/Dv1I/ihLW', type: 'practice' },
+                    { title: 'مراجعة الاختصارات: اختصار مساحة المربع والمستطيل', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/Dv1I/WJ23', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي مساحة المربع والمستطيل', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/Dv1I/vYaC', type: 'practice' },
+                    { title: 'مراجعة الاختصارات: اختصار مساحة ونسبة الجزء المظلل', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/Dv1I/qe23', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي مساحة ونسبة الجزء المظلل', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/Dv1I/AVnP', type: 'practice' },
+                    { title: 'اساسيات اللفظي: كلمات وتطبيق اليوم ١٧', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/Dv1I/v69g', type: 'practice' }
+                ]
+            },
+            {
+                phase: 'التأسيس • الأسبوع ٣ (المعادلات والهندسة واللفظي)',
+                sessionTitle: 'اليوم ١٨: اقفل الهندسة: المحيطات والزوايا كلها 💪🏻',
+                lessons: [
+                    { title: 'مراجعة الاختصارات: محيط الدائرة والمثلث والمثلث القائم والمربع والمستطيل', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/Dv1I/f3QR', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي المحيطات والمثلث القائم', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/Dv1I/Ho6w', type: 'practice' },
+                    { title: 'مراجعة الاختصارات: زوايا المثلث وزوايا التوازي والزاوية المستقيمة', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/Dv1I/U5Da', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي زوايا المثلث والتوازي والمستقيمة', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/Dv1I/rXTx', type: 'practice' },
+                    { title: 'اساسيات اللفظي: كلمات وتطبيق اليوم ١٨', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/Dv1I/6SY4', type: 'practice' }
+                ]
+            },
+            {
+                phase: 'التأسيس • الأسبوع ٣ (المعادلات والهندسة واللفظي)',
+                sessionTitle: 'اليوم ١٩: جداول القوة: احفظها مرة وارتاح 🧠',
+                lessons: [
+                    { title: 'افهم وطبق: أهم الأسس والأس الصفري والسالب', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/Dv1I/FaWZ', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي أهم الأسس والأس الصفري والسالب', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/Dv1I/7LV6', type: 'practice' },
+                    { title: 'افهم وطبق: الجذور التكعيبية وضرب وقسمة ومعادلات الجذور', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/Dv1I/vz0i', type: 'lesson' },
+                    { title: 'اتدرب مع الخوارزمي: تحدي الجذور التكعيبية ومعادلات الجذور', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/Dv1I/wmzk', type: 'practice' },
+                    { title: 'اساسيات اللفظي: كلمات وتطبيق اليوم ١٩ و ٢٠', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/Dv1I/kcuu', type: 'practice' }
+                ]
+            },
+            {
+                phase: 'التأسيس • الأسبوع ٣ (المعادلات والهندسة واللفظي)',
+                sessionTitle: 'اليوم ٢٠: إجازة الجمعة',
+                lessons: [
+                    { title: 'ايش اسوي في يوم البريك؟', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/Dv1I/JFUc', type: 'lesson' }
+                ]
+            },
+            {
+                phase: 'التأسيس • الأسبوع ٣ (المعادلات والهندسة واللفظي)',
+                sessionTitle: 'اليوم ٢١: مراجعة الأسبوع الثالث وختام التأسيس',
+                lessons: [
+                    { title: 'تحدي الأسبوع ٣ — المراجعة الكبرى', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/Dv1I/LqpS', type: 'practice' }
+                ]
+            }
+        ];
+
+        // 2. الشهر الأول من مسار المية (طريقك لـ٩٠ - 30 جلسة × 3 ساعات)
+        const MONTH_1_SESSIONS = [
+            { day: 'الشهر ١ • اليوم ١: الكسور والنسب + الأقسام', lessons: [
+                { title: 'جمع وطرح وضرب الكسور الاعتيادية', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/s0Bu', type: 'lesson' },
+                { title: 'تدريب جمع وطرح وضرب الكسور الاعتيادية', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/o8P2', type: 'practice' },
+                { title: 'قسمة ومقارنة الكسور الاعتيادية ١ و ٢', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/78EE', type: 'lesson' },
+                { title: 'تدريب قسمة ومقارنة الكسور الاعتيادية', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/wa44', type: 'practice' },
+                { title: 'تدرب على الأقسام: كمي ١ + لفظي ١ و ٢', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/Gju6', type: 'practice' }
+            ]},
+            { day: 'الشهر ١ • اليوم ٢: الكسور والنسب + الأقسام', lessons: [
+                { title: 'أهم الكسور وجمع وطرح الكسور العشرية', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/ledz', type: 'lesson' },
+                { title: 'تدريب على أهم الكسور وجمع وطرح العشري', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/biA0', type: 'practice' },
+                { title: 'ضرب وقسمة الكسور العشرية', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/1w5c', type: 'lesson' },
+                { title: 'تدريب على ضرب وقسمة الكسور العشرية', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/7iKo', type: 'practice' },
+                { title: 'تدرب على الأقسام: كمي ٢ + لفظي ٣ و ٤ + راجع أخطاءك جلسة ٢', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/OlB8', type: 'practice' }
+            ]},
+            { day: 'الشهر ١ • اليوم ٣: الكسور والنسب + الأقسام', lessons: [
+                { title: 'مقارنة الكسور العشرية ومعادلات الكسور ١ و ٢', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/y2Vs', type: 'lesson' },
+                { title: 'تدريب مقارنة الكسور العشرية ومعادلات الكسور', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/UuDK', type: 'practice' },
+                { title: 'جيب النسبة ١ و ٢ + تدريبه', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/Rapw', type: 'lesson' },
+                { title: 'تدرب على الأقسام: كمي ٣ و ٤ + لفظي ٥', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/xSU6', type: 'practice' }
+            ]},
+            { day: 'الشهر ١ • اليوم ٤: الكسور والنسب + الأقسام', lessons: [
+                { title: 'جيب الجزء ١ و ٢ وجيب الكل ١ و ٢', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/jmhd', type: 'lesson' },
+                { title: 'تدريب جيب الجزء وجيب الكل والأس الصفري', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/qS7C', type: 'practice' },
+                { title: 'تدرب على الأقسام: لفظي ٦ و ٧ و ٨', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/OD9z', type: 'practice' }
+            ]},
+            { day: 'الشهر ١ • اليوم ٥: الأسس والجذور + الأقسام', lessons: [
+                { title: 'أهم الأسس ١ و ٢ + اس على اس + اس فوق الرقم السالب', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/AKRA', type: 'lesson' },
+                { title: 'تدريب أهم الأسس واس على اس + راجع أخطاءك جلسة ٣', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/Om3T', type: 'practice' },
+                { title: 'تدرب على الأقسام: كمي ٥ + لفظي ٩ و ١٠', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/EZ6r', type: 'practice' }
+            ]},
+            { day: 'الشهر ١ • اليوم ٦: الأسس والجذور + الأقسام', lessons: [
+                { title: 'ضرب وقسمة الأسس + الجذور وأهم الجذور وضربها وقسمتها', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/B9cn', type: 'lesson' },
+                { title: 'تدريب ضرب وقسمة الأسس وقسمة الجذور', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/xpNk', type: 'practice' },
+                { title: 'تدرب على الأقسام: كمي ٦ + لفظي ١١ و ١٢', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/X4lB', type: 'practice' }
+            ]},
+            { day: 'الشهر ١ • اليوم ٧: الأسس والجذور + الأقسام', lessons: [
+                { title: 'مقارنة الجذور ١ و ٢ + استيعاب المقروء', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/i2bj', type: 'lesson' },
+                { title: 'تدريب مقارنة الجذور واستيعاب المقروء ١ + جلسة أخطاء ٤', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/JwFJ', type: 'practice' },
+                { title: 'تدرب على الأقسام: كمي ٧ + لفظي ١٣', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/KbxN', type: 'practice' }
+            ]},
+            { day: 'الشهر ١ • اليوم ٨: اللفظي المتقدم ١ + الأقسام', lessons: [
+                { title: 'التناظر اللفظي والكلمة الشاذة وإكمال الجمل', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/BF0S', type: 'lesson' },
+                { title: 'تدريب التناظر اللفظي ١–٢ والكلمة الشاذة ١ وإكمال الجمل ١', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/EAwD', type: 'practice' },
+                { title: 'تدرب على الأقسام: كمي ٨ + لفظي ١٤ و ١٥ و ١٦', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/aitk', type: 'practice' }
+            ]},
+            { day: 'الشهر ١ • اليوم ٩: اللفظي المتقدم ١ + الأقسام', lessons: [
+                { title: 'الخطأ السياقي واستيعاب المقروء والتناظر اللفظي', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/J4jj', type: 'lesson' },
+                { title: 'تدريب الخطأ السياقي ١–٢ واستيعاب المقروء ٣–٤ + جلسة ٥', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/bRvB', type: 'practice' },
+                { title: 'تدرب على الأقسام: كمي ٩ + لفظي ١٧', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/7Q2i', type: 'practice' }
+            ]},
+            { day: 'الشهر ١ • اليوم ١٠: اللفظي المتقدم ١ + الأقسام', lessons: [
+                { title: 'الكلمة الشاذة وإكمال الجمل والخطأ السياقي', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/LGzg', type: 'lesson' },
+                { title: 'تدريب التناظر ٤ والشاذة ٣–٤ وإكمال الجمل ٣–٤', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/DLnu', type: 'practice' },
+                { title: 'تدرب على الأقسام: كمي ١٠ + لفظي ١٨ و ١٩', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/jZQX', type: 'practice' }
+            ]},
+            { day: 'الشهر ١ • اليوم ١١: اللفظي المتقدم ١ + الأقسام', lessons: [
+                { title: 'مثلث السرعة والحركة والتناسب الطردي والعكسي والأنماط', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/mlcO', type: 'lesson' },
+                { title: 'تدريب اختصارات السرعة + راجع أخطاءك جلسة ٦', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/usGf', type: 'practice' },
+                { title: 'تدرب على الأقسام: كمي ١١ + لفظي ٢٠ و ٢١', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/YMXa', type: 'practice' }
+            ]},
+            { day: 'الشهر ١ • اليوم ١٢: السرعة والتناسب والأنماط + الأقسام', lessons: [
+                { title: 'جيب المجهول والمتتابعة الحسابية والعدد الدوري', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/tCg9', type: 'lesson' },
+                { title: 'تدريب التناسب والأنماط والمتتابعة والعدد الدوري', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/m6Sk', type: 'practice' },
+                { title: 'تدرب على الأقسام: كمي ١٢ + لفظي ٢٢ و ٢٣', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/CTqs', type: 'practice' }
+            ]},
+            { day: 'الشهر ١ • اليوم ١٣: السرعة والتناسب والأنماط + الأقسام', lessons: [
+                { title: 'الأعداد المحصورة وجمع الأعداد والمصافحات والزكاة والتساوي', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/3RWY', type: 'lesson' },
+                { title: 'تدريب الأعداد المحصورة والجمع والتساوي والزكاة + جلسة ٧', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/x5dd', type: 'practice' },
+                { title: 'تدرب على الأقسام: كمي ١٣ + لفظي ٢٤', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/mpx8', type: 'practice' }
+            ]},
+            { day: 'الشهر ١ • اليوم ١٤: السرعة والتناسب والأنماط + الأقسام', lessons: [
+                { title: 'شرح: متباينة المثلث ومثلث ٣٠-٦٠ ومثلث ٤٥-٤٥', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/MnKZ', type: 'lesson' },
+                { title: 'تحدي: متباينة المثلث ومثلث ٣٠-٦٠ ومثلث ٤٥-٤٥', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/LBNq', type: 'practice' },
+                { title: 'تدرب على الأقسام: كمي ١٤ + لفظي ٢٥ و ٢٦ و ٢٧', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/UqqS', type: 'practice' }
+            ]},
+            { day: 'الشهر ١ • اليوم ١٥: المثلثات والزوايا والإحصاء + الأقسام', lessons: [
+                { title: 'شرح: الزاوية الخارجية والمركزية وزوايا M وزوايا المضلع', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/rlSw', type: 'lesson' },
+                { title: 'تحدي: الزاوية الخارجية والمركزية وزوايا M والمضلع + جلسة ٨', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/ivt7', type: 'practice' },
+                { title: 'تدرب على الأقسام: كمي ١٥ + لفظي ٢٨', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/ZALo', type: 'practice' }
+            ]},
+            { day: 'الشهر ١ • اليوم ١٦: المثلثات والزوايا والإحصاء + الأقسام', lessons: [
+                { title: 'شرح: المعين والطائرة الورقية ومتوازي الأضلاع وشبه المنحرف والرباعي الدائري', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/wrOF', type: 'lesson' },
+                { title: 'تحدي: المعين والطائرة الورقية + شرح الرسم البياني والمتوسط والوسيط', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/Epj5', type: 'practice' },
+                { title: 'تدرب على الأقسام: كمي ١٦ + لفظي ٢٩ و ٣٠ و ٣١', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/5GYv', type: 'practice' }
+            ]},
+            { day: 'الشهر ١ • اليوم ١٧: المثلثات والزوايا والإحصاء + الأقسام', lessons: [
+                { title: 'شرح: المدى والمنوال والاحتمالات وطرق الاختيار وعدد الطرق', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/3bKr', type: 'lesson' },
+                { title: 'تحدي: الإحصاء ١ و ٢ + راجع أخطاءك جلسة ٩', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/dq5V', type: 'practice' },
+                { title: 'تدرب على الأقسام: كمي ١٧ + لفظي ٣٢', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/OK38', type: 'practice' }
+            ]},
+            { day: 'الشهر ١ • اليوم ١٨: المثلثات والزوايا والإحصاء + الأقسام', lessons: [
+                { title: 'استيعاب المقروء ٣ والتناظر اللفظي ٣ والكلمة الشاذة ٣', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/uarU', type: 'lesson' },
+                { title: 'تدريب استيعاب المقروء ٥ والتناظر ٥–٦ والشاذة ٥', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/rYwa', type: 'practice' },
+                { title: 'تدرب على الأقسام: كمي ١٨ + لفظي ٣٣ و ٣٤', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/ciqm', type: 'practice' }
+            ]},
+            { day: 'الشهر ١ • اليوم ١٩: اللفظي المتقدم ٢ + الأقسام', lessons: [
+                { title: 'إكمال الجمل ٣ والخطأ السياقي ٣ واستيعاب المقروء ٤', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/eshX', type: 'lesson' },
+                { title: 'تدريب إكمال الجمل ٥ والخطأ السياقي ٥–٦ واستيعاب ٦ + جلسة ١٠', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/JRDA', type: 'practice' },
+                { title: 'تدرب على الأقسام: كمي ١٩ + لفظي ٣٥ و ٣٦', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/AGnI', type: 'practice' }
+            ]},
+            { day: 'الشهر ١ • اليوم ٢٠: اللفظي المتقدم ٢ + الأقسام', lessons: [
+                { title: 'التناظر اللفظي ٤ والكلمة الشاذة ٤ وإكمال الجمل ٤', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/g1NU', type: 'lesson' },
+                { title: 'تدريب التناظر ٧–٨ والشاذة ٧–٨ وإكمال الجمل ٦', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/WbGQ', type: 'practice' },
+                { title: 'تدرب على الأقسام: كمي ٢٠ + لفظي ٣٧ و ٣٨', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/CjsS', type: 'practice' }
+            ]},
+            { day: 'الشهر ١ • اليوم ٢١: اللفظي المتقدم ٢ + الأقسام', lessons: [
+                { title: 'الخطأ السياقي ٤ واستيعاب المقروء ٥ والكلمة الشاذة ٥ وإكمال الجمل ٥', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/0uYb', type: 'lesson' },
+                { title: 'تدريب الخطأ السياقي ٧–٨ واستيعاب ٧ والشاذة ٩ وإكمال ٧ + جلسة ١١', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/N0MV', type: 'practice' },
+                { title: 'تدرب على الأقسام: لفظي ٣٩ و ٤٠', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/zZpv', type: 'practice' }
+            ]},
+            { day: 'الشهر ١ • اليوم ٢٢: اللفظي المتقدم ٢ + الأقسام', lessons: [
+                { title: 'شرح متقدم: مساحة المثلث ١–٢ والمربع ١–٢ والمستطيل ١', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/eDb3', type: 'lesson' },
+                { title: 'تحدي: مساحة المثلث ١–٢ والمربع والمستطيل ١', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/yXk3', type: 'practice' },
+                { title: 'تدرب على الأقسام: كمي ٢١ و ٢٢ + لفظي ٤١ و ٤٢', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/FPGc', type: 'practice' }
+            ]},
+            { day: 'الشهر ١ • اليوم ٢٣: المساحات والمجسمات + الأقسام', lessons: [
+                { title: 'شرح متقدم: مساحة المستطيل ٢–٣ والدائرة ١–٢ ومتوازي المستطيلات والمكعب والأسطوانة', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/yKBp', type: 'lesson' },
+                { title: 'تحدي: مساحة المستطيل ٢ والدائرة + راجع أخطاءك جلسة ١٢', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/Pu25', type: 'practice' },
+                { title: 'تدرب على الأقسام: لفظي ٤٣ و ٤٤', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/skCl', type: 'practice' }
+            ]},
+            { day: 'الشهر ١ • اليوم ٢٤: المساحات والمجسمات + الأقسام', lessons: [
+                { title: 'شرح: نسبة ومساحة الجزء المظلل', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/0dnb', type: 'lesson' },
+                { title: 'تحدي: المجسمات ونسبة ومساحة الجزء المظلل ١–٣', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/9Qky', type: 'practice' },
+                { title: 'تدرب على الأقسام: كمي ٢٣ + لفظي ٤٥ و ٤٦', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/AqFa', type: 'practice' }
+            ]},
+            { day: 'الشهر ١ • اليوم ٢٥: المساحات والمجسمات + الأقسام', lessons: [
+                { title: 'شرح: محيط الجزء المظلل والجمع والطرح المتقدم ١–٤', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/QaSQ', type: 'lesson' },
+                { title: 'تحدي: مساحة ومحيط المظلل والجمع والطرح ١–٢ + جلسة ١٣', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/prZR', type: 'practice' },
+                { title: 'تدرب على الأقسام: كمي ٢٤ + لفظي ٤٧ و ٤٨', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/Q1ZQ', type: 'practice' }
+            ]},
+            { day: 'الشهر ١ • اليوم ٢٦: العمليات والمعادلات + الأقسام', lessons: [
+                { title: 'شرح متقدم: الضرب ١ و ٢ و ٣ و ٤', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/BM5A', type: 'lesson' },
+                { title: 'تحدي: الضرب ١ و ٢ و ٣ و ٤', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/ZPN0', type: 'practice' },
+                { title: 'تدرب على الأقسام: كمي ٢٥ + لفظي ٤٩ و ٥٠', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/4N7Q', type: 'practice' }
+            ]},
+            { day: 'الشهر ١ • اليوم ٢٧: العمليات والمعادلات + الأقسام', lessons: [
+                { title: 'شرح متقدم: القسمة ١ إلى ٦', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/eluv', type: 'lesson' },
+                { title: 'تحدي: القسمة ١ و ٢', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/zjTv', type: 'practice' },
+                { title: 'تدرب على الأقسام: كمي ٢٦ + لفظي ٥١ و ٥٢', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/hKQZ', type: 'practice' }
+            ]},
+            { day: 'الشهر ١ • اليوم ٢٨: العمليات والمعادلات + الأقسام', lessons: [
+                { title: 'شرح متقدم: قابلية القسمة ١–٢ وحل المعادلات ١–٤', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/0z6G', type: 'lesson' },
+                { title: 'تحدي: قابلية القسمة وحل المعادلات ١–٢ + جلسة ١٤', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/ySCI', type: 'practice' },
+                { title: 'تدرب على الأقسام: كمي ٢٧ + لفظي ٥٣ و ٥٤', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/vd7m', type: 'practice' }
+            ]},
+            { day: 'الشهر ١ • اليوم ٢٩: العمليات والمعادلات + الأقسام', lessons: [
+                { title: 'شرح متقدم: حل المعادلات ٥–٦ والحل بالتجريب', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/2kYL', type: 'lesson' },
+                { title: 'تحدي: حل المعادلات ٣ والحل بالتجريب ١–٣', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/N5JT', type: 'practice' },
+                { title: 'تدرب على الأقسام: كمي ٢٨ + لفظي ٥٥ و ٥٦', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/KzhE', type: 'practice' }
+            ]},
+            { day: 'الشهر ١ • اليوم ٣٠: اختبار محاكي كامل (نقطة التحقق: ٩٠+)', lessons: [
+                { title: 'اختبار محاكي كامل — نقطة التحقق للشهر الأول (٩٠+)', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/I12W/HrL9', type: 'practice' }
+            ]}
+        ];
+
+        // 3. الشهر الثاني من مسار المية (من ٩٠ لـ٩٥ - 30 جلسة × 3 ساعات)
+        const MONTH_2_SESSIONS = [
+            { day: 'الشهر ٢ • اليوم ١: تدرب على الأقسام + راجع أخطاءك', lessons: [
+                { title: 'راجع أخطاءك: جلسة ١٥ و ١٦', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/p0tT', type: 'lesson' },
+                { title: 'تدرب على الأقسام: كمي ٢٩–٣١ + لفظي ٥٧–٥٩', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/1iRT', type: 'practice' }
+            ]},
+            { day: 'الشهر ٢ • اليوم ٢: تدرب على الأقسام + راجع أخطاءك', lessons: [
+                { title: 'راجع أخطاءك: جلسة ١٧', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/DcN2', type: 'lesson' },
+                { title: 'تدرب على الأقسام: كمي ٣٢–٣٣ + لفظي ٦٠–٦٣', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/62Rr', type: 'practice' }
+            ]},
+            { day: 'الشهر ٢ • اليوم ٣: اختبار محاكي كامل + راجع أخطاءك', lessons: [
+                { title: 'اختبار محاكي كامل — الشهر الثاني، اليوم ٣', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/mq5l', type: 'practice' }
+            ]},
+            { day: 'الشهر ٢ • اليوم ٤: تدرب على الأقسام + راجع أخطاءك', lessons: [
+                { title: 'راجع أخطاءك: جلسة ١٨', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/8vom', type: 'lesson' },
+                { title: 'تدرب على الأقسام: كمي ٣٤–٣٥ + لفظي ٦٤–٦٨', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/7JDD', type: 'practice' }
+            ]},
+            { day: 'الشهر ٢ • اليوم ٥: تدرب على الأقسام + راجع أخطاءك', lessons: [
+                { title: 'راجع أخطاءك: جلسة ١٩', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/wu0h', type: 'lesson' },
+                { title: 'تدرب على الأقسام: كمي ٣٦–٣٧ + لفظي ٦٩–٧٢', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/22yT', type: 'practice' }
+            ]},
+            { day: 'الشهر ٢ • اليوم ٦: اختبار محاكي كامل + راجع أخطاءك', lessons: [
+                { title: 'اختبار محاكي كامل — الشهر الثاني، اليوم ٦', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/2joB', type: 'practice' }
+            ]},
+            { day: 'الشهر ٢ • اليوم ٧: تدرب على الأقسام + راجع أخطاءك', lessons: [
+                { title: 'راجع أخطاءك: جلسة ٢٠', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/0T09', type: 'lesson' },
+                { title: 'تدرب على الأقسام: كمي ٣٨–٣٩ + لفظي ٧٣–٧٧', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/j7UW', type: 'practice' }
+            ]},
+            { day: 'الشهر ٢ • اليوم ٨: تدرب على الأقسام + راجع أخطاءك', lessons: [
+                { title: 'راجع أخطاءك: جلسة ٢١', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/m0n8', type: 'lesson' },
+                { title: 'تدرب على الأقسام: كمي ٤٠ + لفظي ٧٨–٨٢', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/VKTM', type: 'practice' }
+            ]},
+            { day: 'الشهر ٢ • اليوم ٩: اختبار محاكي كامل + راجع أخطاءك', lessons: [
+                { title: 'اختبار محاكي كامل — الشهر الثاني، اليوم ٩', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/Pw03', type: 'practice' }
+            ]},
+            { day: 'الشهر ٢ • اليوم ١٠: تدرب على الأقسام + راجع أخطاءك', lessons: [
+                { title: 'راجع أخطاءك: جلسة ٢٢ و ٢٣', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/7sLv', type: 'lesson' },
+                { title: 'تدرب على الأقسام: لفظي ٨٣ إلى ٨٨', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/rwSJ', type: 'practice' }
+            ]},
+            { day: 'الشهر ٢ • اليوم ١١: تدرب على الأقسام + راجع أخطاءك', lessons: [
+                { title: 'راجع أخطاءك: جلسة ٢٤', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/R7b8', type: 'lesson' },
+                { title: 'تدرب على الأقسام: لفظي ٨٩ إلى ٩٤', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/A6dn', type: 'practice' }
+            ]},
+            { day: 'الشهر ٢ • اليوم ١٢: اختبار محاكي كامل + راجع أخطاءك', lessons: [
+                { title: 'اختبار محاكي كامل — الشهر الثاني، اليوم ١٢', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/TeWC', type: 'practice' }
+            ]},
+            { day: 'الشهر ٢ • اليوم ١٣: تدرب على الأقسام + راجع أخطاءك', lessons: [
+                { title: 'راجع أخطاءك: جلسة ٢٥ و ٢٦', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/BqL8', type: 'lesson' },
+                { title: 'تدرب على الأقسام: لفظي ٩٥ إلى ١٠٠', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/C4tM', type: 'practice' }
+            ]},
+            { day: 'الشهر ٢ • اليوم ١٤: تدرب على الأقسام + راجع أخطاءك', lessons: [
+                { title: 'راجع أخطاءك: جلسة ٢٧', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/pc2T', type: 'lesson' },
+                { title: 'تدرب على الأقسام: لفظي ١٠١ إلى ١٠٧', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/1tnO', type: 'practice' }
+            ]},
+            { day: 'الشهر ٢ • اليوم ١٥: اختبار محاكي كامل + راجع أخطاءك', lessons: [
+                { title: 'اختبار محاكي كامل — الشهر الثاني، اليوم ١٥', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/hNib', type: 'practice' }
+            ]},
+            { day: 'الشهر ٢ • اليوم ١٦: تدرب على الأقسام + راجع أخطاءك', lessons: [
+                { title: 'راجع أخطاءك: جلسة ٢٨ و ٢٩', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/OX6q', type: 'lesson' },
+                { title: 'تدرب على الأقسام: لفظي ١٠٨ إلى ١١٢', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/3dfr', type: 'practice' }
+            ]},
+            { day: 'الشهر ٢ • اليوم ١٧: تدرب على الأقسام + راجع أخطاءك', lessons: [
+                { title: 'راجع أخطاءك: جلسة ٣٠', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/orEx', type: 'lesson' },
+                { title: 'تدرب على الأقسام: لفظي ١١٣ إلى ١١٩', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/zYjc', type: 'practice' }
+            ]},
+            { day: 'الشهر ٢ • اليوم ١٨: اختبار محاكي كامل + راجع أخطاءك', lessons: [
+                { title: 'اختبار محاكي كامل — الشهر الثاني، اليوم ١٨', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/o4wM', type: 'practice' }
+            ]},
+            { day: 'الشهر ٢ • اليوم ١٩: تدرب على الأقسام + راجع أخطاءك', lessons: [
+                { title: 'راجع أخطاءك: جلسة ٣١ و ٣٢', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/XDg7', type: 'lesson' },
+                { title: 'تدرب على الأقسام: لفظي ١٢٠ إلى ١٢٤', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/6Vqf', type: 'practice' }
+            ]},
+            { day: 'الشهر ٢ • اليوم ٢٠: تدرب على الأقسام + راجع أخطاءك', lessons: [
+                { title: 'راجع أخطاءك: جلسة ٣٣', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/VB0h', type: 'lesson' },
+                { title: 'تدرب على الأقسام: لفظي ١٢٥ إلى ١٣١', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/gteE', type: 'practice' }
+            ]},
+            { day: 'الشهر ٢ • اليوم ٢١: اختبار محاكي كامل + راجع أخطاءك', lessons: [
+                { title: 'اختبار محاكي كامل — الشهر الثاني، اليوم ٢١', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/46O7', type: 'practice' }
+            ]},
+            { day: 'الشهر ٢ • اليوم ٢٢: تدرب على الأقسام + راجع أخطاءك', lessons: [
+                { title: 'راجع أخطاءك: جلسة ٣٤ و ٣٥', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/Gi4F', type: 'lesson' },
+                { title: 'تدرب على الأقسام: لفظي ١٣٢ إلى ١٣٦', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/MAv7', type: 'practice' }
+            ]},
+            { day: 'الشهر ٢ • اليوم ٢٣: تدرب على الأقسام + راجع أخطاءك', lessons: [
+                { title: 'راجع أخطاءك: جلسة ٣٦', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/8VPa', type: 'lesson' },
+                { title: 'تدرب على الأقسام: لفظي ١٣٧ إلى ١٤٣', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/GvfN', type: 'practice' }
+            ]},
+            { day: 'الشهر ٢ • اليوم ٢٤: اختبار محاكي كامل + راجع أخطاءك', lessons: [
+                { title: 'اختبار محاكي كامل — الشهر الثاني، اليوم ٢٤', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/QjfZ', type: 'practice' }
+            ]},
+            { day: 'الشهر ٢ • اليوم ٢٥: تدرب على الأقسام + راجع أخطاءك', lessons: [
+                { title: 'راجع أخطاءك: جلسة ٣٧ و ٣٨', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/pwVy', type: 'lesson' },
+                { title: 'تدرب على الأقسام: لفظي ١٤٤ إلى ١٤٨', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/PRjD', type: 'practice' }
+            ]},
+            { day: 'الشهر ٢ • اليوم ٢٦: تدرب على الأقسام + راجع أخطاءك', lessons: [
+                { title: 'راجع أخطاءك: جلسة ٣٩', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/yvEa', type: 'lesson' },
+                { title: 'تدرب على الأقسام: لفظي ١٤٩ إلى ١٥٥', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/Cjhl', type: 'practice' }
+            ]},
+            { day: 'الشهر ٢ • اليوم ٢٧: اختبار محاكي كامل + راجع أخطاءك', lessons: [
+                { title: 'اختبار محاكي كامل — الشهر الثاني، اليوم ٢٧', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/LXKT', type: 'practice' }
+            ]},
+            { day: 'الشهر ٢ • اليوم ٢٨: تدرب على الأقسام + راجع أخطاءك', lessons: [
+                { title: 'راجع أخطاءك: جلسة ٤٠ و ٤١', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/eYqm', type: 'lesson' },
+                { title: 'تدرب على الأقسام: لفظي ١٥٦ إلى ١٦٠', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/V48Y', type: 'practice' }
+            ]},
+            { day: 'الشهر ٢ • اليوم ٢٩: تدرب على الأقسام + راجع أخطاءك', lessons: [
+                { title: 'راجع أخطاءك: جلسة ٤٢', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/LGyG', type: 'lesson' },
+                { title: 'تدرب على الأقسام: لفظي ١٦١ إلى ١٦٧', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/dB17', type: 'practice' }
+            ]},
+            { day: 'الشهر ٢ • اليوم ٣٠: اختبار محاكي كامل (نقطة التحقق: ٩٥+)', lessons: [
+                { title: 'اختبار محاكي كامل — نقطة التحقق للشهر الثاني (٩٥+)', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/6yig/4KLQ', type: 'practice' }
+            ]}
+        ];
+
+        // 4. الشهر الثالث من مسار المية (من ٩٥ للمية - 30 جلسة × 3 ساعات)
+        const MONTH_3_SESSIONS = [
+            { day: 'الشهر ٣ • اليوم ١: تدرب على الأقسام + راجع أخطاءك', lessons: [
+                { title: 'راجع أخطاءك: جلسة ٤٣ و ٤٤', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/5daC', type: 'lesson' },
+                { title: 'تدرب على الأقسام: لفظي ١٦٨ إلى ١٧٣', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/x6LT', type: 'practice' }
+            ]},
+            { day: 'الشهر ٣ • اليوم ٢: اختبار محاكي كامل', lessons: [
+                { title: 'اختبار محاكي كامل — الشهر الثالث، اليوم ٢', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/T3dl', type: 'practice' }
+            ]},
+            { day: 'الشهر ٣ • اليوم ٣: تدرب على الأقسام + راجع أخطاءك', lessons: [
+                { title: 'راجع أخطاءك: جلسة ٤٥ و ٤٦', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/KWhM', type: 'lesson' },
+                { title: 'تدرب على الأقسام: لفظي ١٧٤ إلى ١٧٩', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/rsqj', type: 'practice' }
+            ]},
+            { day: 'الشهر ٣ • اليوم ٤: اختبار محاكي كامل', lessons: [
+                { title: 'اختبار محاكي كامل — الشهر الثالث، اليوم ٤', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/8x1q', type: 'practice' }
+            ]},
+            { day: 'الشهر ٣ • اليوم ٥: تدرب على الأقسام + راجع أخطاءك', lessons: [
+                { title: 'راجع أخطاءك: جلسة ٤٧', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/Mda5', type: 'lesson' },
+                { title: 'تدرب على الأقسام: لفظي ١٨٠ إلى ١٨٧', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/D15l', type: 'practice' }
+            ]},
+            { day: 'الشهر ٣ • اليوم ٦: اختبار محاكي كامل', lessons: [
+                { title: 'اختبار محاكي كامل — الشهر الثالث، اليوم ٦', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/oawJ', type: 'practice' }
+            ]},
+            { day: 'الشهر ٣ • اليوم ٧: تدرب على الأقسام + راجع أخطاءك', lessons: [
+                { title: 'راجع أخطاءك: جلسة ٤٨ و ٤٩', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/V617', type: 'lesson' },
+                { title: 'تدرب على الأقسام: لفظي ١٨٨ إلى ١٩٣', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/40ap', type: 'practice' }
+            ]},
+            { day: 'الشهر ٣ • اليوم ٨: اختبار محاكي كامل', lessons: [
+                { title: 'اختبار محاكي كامل — الشهر الثالث، اليوم ٨', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/fErS', type: 'practice' }
+            ]},
+            { day: 'الشهر ٣ • اليوم ٩: تدرب على الأقسام + راجع أخطاءك', lessons: [
+                { title: 'راجع أخطاءك: جلسة ٥٠ و ٥١', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/f8fJ', type: 'lesson' },
+                { title: 'تدرب على الأقسام: لفظي ١٩٤ إلى ١٩٩', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/YuUk', type: 'practice' }
+            ]},
+            { day: 'الشهر ٣ • اليوم ١٠: اختبار محاكي كامل', lessons: [
+                { title: 'اختبار محاكي كامل — الشهر الثالث، اليوم ١٠', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/W2uZ', type: 'practice' }
+            ]},
+            { day: 'الشهر ٣ • اليوم ١١: تدرب على الأقسام + راجع أخطاءك', lessons: [
+                { title: 'راجع أخطاءك: جلسة ٥٢', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/5ymW', type: 'lesson' },
+                { title: 'تدرب على الأقسام: لفظي ٢٠٠ إلى ٢٠٦', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/2Yhp', type: 'practice' }
+            ]},
+            { day: 'الشهر ٣ • اليوم ١٢: اختبار محاكي كامل', lessons: [
+                { title: 'اختبار محاكي كامل — الشهر الثالث، اليوم ١٢', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/uKN7', type: 'practice' }
+            ]},
+            { day: 'الشهر ٣ • اليوم ١٣: تدرب على الأقسام + راجع أخطاءك', lessons: [
+                { title: 'راجع أخطاءك: جلسة ٥٣ و ٥٤', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/tzhO', type: 'lesson' },
+                { title: 'تدرب على الأقسام: لفظي ٢٠٧ إلى ٢١٢', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/14ve', type: 'practice' }
+            ]},
+            { day: 'الشهر ٣ • اليوم ١٤: اختبار محاكي كامل', lessons: [
+                { title: 'اختبار محاكي كامل — الشهر الثالث، اليوم ١٤', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/eoDV', type: 'practice' }
+            ]},
+            { day: 'الشهر ٣ • اليوم ١٥: تدرب على الأقسام + راجع أخطاءك', lessons: [
+                { title: 'راجع أخطاءك: جلسة ٥٥ و ٥٦', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/2yuU', type: 'lesson' },
+                { title: 'تدرب على الأقسام: لفظي ٢١٣ إلى ٢١٩', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/0awK', type: 'practice' }
+            ]},
+            { day: 'الشهر ٣ • اليوم ١٦: اختبار محاكي كامل', lessons: [
+                { title: 'اختبار محاكي كامل — الشهر الثالث، اليوم ١٦', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/sXRc', type: 'practice' }
+            ]},
+            { day: 'الشهر ٣ • اليوم ١٧: تدرب على الأقسام + راجع أخطاءك', lessons: [
+                { title: 'راجع أخطاءك: جلسة ٥٧', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/8lEt', type: 'lesson' },
+                { title: 'تدرب على الأقسام: لفظي ٢٢٠ إلى ٢٢٦', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/Z4Pa', type: 'practice' }
+            ]},
+            { day: 'الشهر ٣ • اليوم ١٨: اختبار محاكي كامل', lessons: [
+                { title: 'اختبار محاكي كامل — الشهر الثالث، اليوم ١٨', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/fJOY', type: 'practice' }
+            ]},
+            { day: 'الشهر ٣ • اليوم ١٩: تدرب على الأقسام + راجع أخطاءك', lessons: [
+                { title: 'راجع أخطاءك: جلسة ٥٨ و ٥٩', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/s3MN', type: 'lesson' },
+                { title: 'تدرب على الأقسام: لفظي ٢٢٧ إلى ٢٣٢', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/BHxH', type: 'practice' }
+            ]},
+            { day: 'الشهر ٣ • اليوم ٢٠: اختبار محاكي كامل', lessons: [
+                { title: 'اختبار محاكي كامل — الشهر الثالث، اليوم ٢٠', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/P8tx', type: 'practice' }
+            ]},
+            { day: 'الشهر ٣ • اليوم ٢١: تدرب على الأقسام + راجع أخطاءك', lessons: [
+                { title: 'راجع أخطاءك: جلسة ٦٠', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/EG26', type: 'lesson' },
+                { title: 'تدرب على الأقسام: لفظي ٢٣٣ إلى ٢٣٩', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/4qnC', type: 'practice' }
+            ]},
+            { day: 'الشهر ٣ • اليوم ٢٢: اختبار محاكي كامل', lessons: [
+                { title: 'اختبار محاكي كامل — الشهر الثالث، اليوم ٢٢', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/LZZE', type: 'practice' }
+            ]},
+            { day: 'الشهر ٣ • اليوم ٢٣: تدرب على الأقسام + راجع أخطاءك', lessons: [
+                { title: 'راجع أخطاءك: جلسة ٦١ و ٦٢', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/IYbj', type: 'lesson' },
+                { title: 'تدرب على الأقسام: لفظي ٢٤٠ إلى ٢٤٥', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/LrCH', type: 'practice' }
+            ]},
+            { day: 'الشهر ٣ • اليوم ٢٤: اختبار محاكي كامل', lessons: [
+                { title: 'اختبار محاكي كامل — الشهر الثالث، اليوم ٢٤', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/QiKI', type: 'practice' }
+            ]},
+            { day: 'الشهر ٣ • اليوم ٢٥: تدرب على الأقسام + راجع أخطاءك', lessons: [
+                { title: 'راجع أخطاءك: جلسة ٦٣ و ٦٤', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/YaiR', type: 'lesson' },
+                { title: 'تدرب على الأقسام: لفظي ٢٤٦ إلى ٢٥٢', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/w0Rv', type: 'practice' }
+            ]},
+            { day: 'الشهر ٣ • اليوم ٢٦: اختبار محاكي كامل', lessons: [
+                { title: 'اختبار محاكي كامل — الشهر الثالث، اليوم ٢٦', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/CXaL', type: 'practice' }
+            ]},
+            { day: 'الشهر ٣ • اليوم ٢٧: تدرب على الأقسام + راجع أخطاءك', lessons: [
+                { title: 'راجع أخطاءك: جلسة ٦٥', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/yZQg', type: 'lesson' },
+                { title: 'تدرب على الأقسام: لفظي ٢٥٣ إلى ٢٥٩', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/CgRm', type: 'practice' }
+            ]},
+            { day: 'الشهر ٣ • اليوم ٢٨: اختبار محاكي كامل', lessons: [
+                { title: 'اختبار محاكي كامل — الشهر الثالث، اليوم ٢٨', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/a9S5', type: 'practice' }
+            ]},
+            { day: 'الشهر ٣ • اليوم ٢٩: تدرب على الأقسام + راجع أخطاءك', lessons: [
+                { title: 'راجع أخطاءك: جلسة ٦٦ و ٦٧', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/SM3j', type: 'lesson' },
+                { title: 'تدرب على الأقسام: لفظي ٢٦٠ إلى ٢٦٥', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/QuhD', type: 'practice' }
+            ]},
+            { day: 'الشهر ٣ • اليوم ٣٠: الاختبار المحاكي الأخير + استراتيجية ليلة الاختبار', lessons: [
+                { title: 'الاختبار المحاكي الأخير — الشهر الثالث، اليوم ٣٠', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/ZlqQ', type: 'practice' },
+                { title: 'استراتيجية فك ازمة الوقت', url: 'https://learn.dalilk.com/app/qs-camp/programs/9fXSu/fZZS/500A', type: 'lesson' }
+            ]}
+        ];
+
+        // 5. الأسبوع النهائي (7 أيام قبل الاختبار مباشرة - المحوسب فقط)
+        const FINAL_WEEK_SESSIONS = [
+            { phase: 'الأسبوع النهائي (قبل الاختبار بـ ٧ أيام)', sessionTitle: 'اليوم ١ من الأسبوع النهائي: المراجعة الشاملة 🔎', lessons: [
+                { title: 'تحدي الأسبوع ٤ — المراجعة الكبرى', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/tniY/os9w', type: 'practice' },
+                { title: '🎥 مراجعة الاختصارات', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/tniY/NQjf', type: 'lesson' },
+                { title: 'جرعة طاقة ⚡', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/tniY/W17w', type: 'lesson' }
+            ]},
+            { phase: 'الأسبوع النهائي (قبل الاختبار بـ ٦ أيام)', sessionTitle: 'اليوم ٢ من الأسبوع النهائي: استراتيجيات التسخين والمحاكاة 💻', lessons: [
+                { title: 'استراتيجيات التسخين', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/tniY/apqw', type: 'lesson' },
+                { title: '🎥 اتدرب معايا على اختبار محاكي كامل', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/tniY/JSrl', type: 'practice' },
+                { title: 'اختبار محوسب ١ و ٢', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/tniY/Qhpv', type: 'practice' }
+            ]},
+            { phase: 'الأسبوع النهائي (قبل الاختبار بـ ٥ أيام)', sessionTitle: 'اليوم ٣ من الأسبوع النهائي: محاكاة المحوسب (٣ – ٨)', lessons: [
+                { title: 'اختبار محوسب ٣ و ٤ و ٥', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/tniY/tbmM', type: 'practice' },
+                { title: 'اختبار محوسب ٦ و ٧ و ٨', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/tniY/UAsh', type: 'practice' }
+            ]},
+            { phase: 'الأسبوع النهائي (قبل الاختبار بـ ٤ أيام)', sessionTitle: 'اليوم ٤ من الأسبوع النهائي: محاكاة المحوسب (٩ – ١٤)', lessons: [
+                { title: 'اختبار محوسب ٩ و ١٠ و ١١', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/tniY/L5dj', type: 'practice' },
+                { title: 'اختبار محوسب ١٢ و ١٣ و ١٤', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/tniY/QPhz', type: 'practice' }
+            ]},
+            { phase: 'الأسبوع النهائي (قبل الاختبار بـ ٣ أيام)', sessionTitle: 'اليوم ٥ من الأسبوع النهائي: محاكاة المحوسب (١٥ – ٢٠)', lessons: [
+                { title: 'اختبار محوسب ١٥ و ١٦ و ١٧', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/tniY/JoJk', type: 'practice' },
+                { title: 'اختبار محوسب ١٨ و ١٩ و ٢٠', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/tniY/JEiE', type: 'practice' }
+            ]},
+            { phase: 'الأسبوع النهائي (قبل الاختبار بيومين)', sessionTitle: 'اليوم ٦ من الأسبوع النهائي: محاكاة المحوسب (٢١ – ٢٥)', lessons: [
+                { title: 'اختبار محوسب ٢١ و ٢٢ و ٢٣', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/tniY/Tjn2', type: 'practice' },
+                { title: 'اختبار محوسب ٢٤ و ٢٥', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/tniY/a9Tb', type: 'practice' }
+            ]},
+            { phase: 'الأسبوع النهائي (ليلة الاختبار 🌙)', sessionTitle: 'اليوم ٧ من الأسبوع النهائي: الليلة قبل اختبارك ويوم الاختبار 🔥', lessons: [
+                { title: 'استراتيجية ليلة الاختبار', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/tniY/fqTW', type: 'lesson' },
+                { title: 'محاكاة اختبار كامل بدون تعلم اخطاء', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/tniY/CLvp', type: 'practice' },
+                { title: 'يوم الاختبار: كيف كان الاختبار؟ وبشرني بنتيجتك!', url: 'https://learn.dalilk.com/app/qs-camp/programs/vLPB9/tniY/FDnt', type: 'lesson' }
+            ]}
+        ];
+
+        // =========================================================================
+        // الحالة العامة والمعادلة الذكية بين الساعات والأيام وبناء الخطة
+        // =========================================================================
+        let appState = {
+            hasPlan: false,
+            studentName: '',
+            targetGoal: '80',
+            dailyHours: 3,
+            totalDays: 28,
+            selectedDayIndex: 0,
+            reminderTime: '16:00',
+            reminderEnabled: false,
+            days: []
+        };
+
+        let timerSeconds = 25 * 60;
+        let timerInterval = null;
+        let isTimerRunning = false;
+        let activeTimerTaskId = null;
+        let alarmRepeatInterval = null;
+        let editingTaskId = null;
+        let reminderCheckInterval = null;
+
+        function getBaseSessionsCountForGoal(goal) {
+            if (goal === '80') return 28;
+            if (goal === '90') return 58;
+            if (goal === '95') return 88;
+            return 118;
+        }
+
+        function computeRecommendedDays(goal, hours) {
+            const baseMainSessions = getBaseSessionsCountForGoal(goal) - 7;
+            const totalMainHours = baseMainSessions * 3;
+            const mainDays = Math.max(3, Math.ceil(totalMainHours / hours));
+            return mainDays + 7;
+        }
+
+        function updateOnboardingCalculation(manualDaysOverride = null) {
+            const baseSessions = getBaseSessionsCountForGoal(appState.targetGoal);
+            const recommended = computeRecommendedDays(appState.targetGoal, appState.dailyHours);
+            const finalDays = manualDaysOverride !== null ? manualDaysOverride : recommended;
+
+            appState.totalDays = finalDays;
+            const rangeEl = document.getElementById('daysRangeInput');
+            if (Number(rangeEl.max) < finalDays) rangeEl.max = finalDays + 30;
+            rangeEl.value = finalDays;
+            document.getElementById('daysDisplayValue').textContent = finalDays;
+
+            const goalNames = {
+                '80': 'هدف +80 (التأسيس ٣ أسابيع + الأسبوع النهائي)',
+                '90': 'هدف +90 (التأسيس + الشهر ١ + الأسبوع النهائي)',
+                '95': 'هدف +95 (التأسيس + الشهر ١ و٢ + الأسبوع النهائي)',
+                '100': 'هدف 100 (التأسيس + الأشهر ١ و٢ و٣ + الأسبوع النهائي)'
+            };
+
+            document.getElementById('autoCalcExplanation').textContent =
+                `${goalNames[appState.targetGoal]} = ${baseSessions} جلسة قياسية (٣ ساعات/جلسة). بمعدل ${appState.dailyHours} ساعة يوميًا ستُنهي الخطة في ${finalDays} يومًا (مع تخصيص آخر ٧ أيام للأسبوع النهائي قبل اختبارك).`;
+        }
+
+        function buildPlanDays() {
+            let mainPool = [...FOUNDATION_SESSIONS.map(s => ({
+                phase: s.phase,
+                sessionTitle: s.sessionTitle,
+                lessons: s.lessons
+            }))];
+
+            if (['90', '95', '100'].includes(appState.targetGoal)) {
+                MONTH_1_SESSIONS.forEach(s => {
+                    mainPool.push({
+                        phase: 'مسار المية • الشهر ١ (طريقك لـ٩٠)',
+                        sessionTitle: s.day,
+                        lessons: s.lessons
+                    });
+                });
+            }
+            if (['95', '100'].includes(appState.targetGoal)) {
+                MONTH_2_SESSIONS.forEach(s => {
+                    mainPool.push({
+                        phase: 'مسار المية • الشهر ٢ (من ٩٠ لـ٩٥)',
+                        sessionTitle: s.day,
+                        lessons: s.lessons
+                    });
+                });
+            }
+            if (appState.targetGoal === '100') {
+                MONTH_3_SESSIONS.forEach(s => {
+                    mainPool.push({
+                        phase: 'مسار المية • الشهر ٣ (من ٩٥ للمية)',
+                        sessionTitle: s.day,
+                        lessons: s.lessons
+                    });
+                });
+            }
+
+            const flatUnits = [];
+            mainPool.forEach((sess) => {
+                sess.lessons.forEach((lsn) => {
+                    flatUnits.push({
+                        phase: sess.phase,
+                        sessionTitle: sess.sessionTitle,
+                        title: lsn.title,
+                        url: lsn.url,
+                        defaultUrl: lsn.url,
+                        type: lsn.type
+                    });
+                });
+            });
+
+            const totalDays = Math.max(8, appState.totalDays);
+            const finalWeekDaysCount = 7;
+            const mainDaysCount = Math.max(1, totalDays - finalWeekDaysCount);
+            const daysArray = [];
+            const unitsPerDay = Math.ceil(flatUnits.length / mainDaysCount);
+
+            for (let d = 0; d < mainDaysCount; d++) {
+                const start = d * unitsPerDay;
+                const slice = flatUnits.slice(start, start + unitsPerDay);
+                if (slice.length === 0) break;
+
+                const dayPhase = slice[0].phase;
+                const tasks = slice.map((u, idx) => ({
+                    id: `d${d + 1}-t${idx + 1}`,
+                    title: u.title,
+                    sessionHint: u.sessionTitle,
+                    type: u.type,
+                    tag: u.type === 'practice' ? 'تطبيق وتدريب ✍️' : 'شرح واختصار 📘',
+                    color: u.type === 'practice' ? 'sky' : 'blue',
+                    url: u.url,
+                    defaultUrl: u.defaultUrl,
+                    completed: false
+                }));
+
+                daysArray.push({
+                    dayNumber: daysArray.length + 1,
+                    phase: dayPhase,
+                    isFinalWeek: false,
+                    estimatedHours: appState.dailyHours,
+                    tasks
+                });
+            }
+
+            FINAL_WEEK_SESSIONS.forEach((fw, idx) => {
+                const tasks = fw.lessons.map((lsn, lIdx) => ({
+                    id: `fw${idx + 1}-t${lIdx + 1}`,
+                    title: lsn.title,
+                    sessionHint: fw.sessionTitle,
+                    type: lsn.type,
+                    tag: lsn.type === 'practice' ? 'محاكاة وتدريب 💻' : 'مراجعة واستراتيجية 🔥',
+                    color: 'amber',
+                    url: lsn.url,
+                    defaultUrl: lsn.url,
+                    completed: false
+                }));
+
+                daysArray.push({
+                    dayNumber: daysArray.length + 1,
+                    phase: fw.phase,
+                    isFinalWeek: true,
+                    estimatedHours: appState.dailyHours,
+                    tasks
+                });
+            });
+
+            appState.totalDays = daysArray.length;
+            return daysArray;
+        }
+
+        // =========================================================================
+        // تصدير الخطة PDF منظمة في شاشة واحدة (شبكة مربعات متجاورة + Checklist)
+        // =========================================================================
+        function exportPlanToPrintablePDF() {
+            const goalLabels = {
+                '80': '+80 (التأسيس + الأسبوع النهائي)',
+                '90': '+90 (التأسيس + الشهر ١ + الأسبوع النهائي)',
+                '95': '+95 (التأسيس + الشهر ١ و٢ + الأسبوع النهائي)',
+                '100': '100 (المسار الكامل + الأسبوع النهائي)'
+            };
+
+            const totalDaysCount = appState.days.length;
+            // حساب عدد الأعمدة وحجم الخط ديناميكيًا لاحتواء كافة مربعات الأيام في شاشة واحدة
+            const colsCount = totalDaysCount <= 28 ? 7 : (totalDaysCount <= 60 ? 8 : (totalDaysCount <= 90 ? 10 : 12));
+            const fontSizePx = totalDaysCount <= 35 ? 8.5 : (totalDaysCount <= 70 ? 7.5 : 6.8);
+
+            let cardsHtml = '';
+            appState.days.forEach((day) => {
+                const tasksHtml = day.tasks.map((t) => {
+                    const isPrac = t.type === 'practice';
+                    const checkedAttr = t.completed ? 'checked' : '';
+                    const doneClass = t.completed ? 'done-row' : '';
+                    return `
+                        <label class="grid-task ${isPrac ? 'is-prac' : ''} ${doneClass}">
+                            <input type="checkbox" ${checkedAttr} onchange="this.parentElement.classList.toggle('done-row', this.checked)">
+                            <span class="t-name">${t.title}</span>
+                        </label>
+                    `;
+                }).join('');
+
+                cardsHtml += `
+                    <div class="day-card ${day.isFinalWeek ? 'final-card' : ''}">
+                        <div class="day-card-head">
+                            <span class="day-num">اليوم ${day.dayNumber} ${day.isFinalWeek ? '🔥' : ''}</span>
+                            <span class="day-hrs">${day.estimatedHours} س</span>
+                        </div>
+                        <div class="day-phase-sub" title="${day.phase}">${day.phase}</div>
+                        <div class="day-card-body">
+                            ${tasksHtml}
+                        </div>
+                    </div>
+                `;
+            });
+
+            const printWin = window.open('', '_blank');
+            if (!printWin) {
+                showToast('يرجى السماح بالنوافذ المنبثقة لفتح صفحة طباعة وحفظ PDF.');
+                return;
+            }
+
+            printWin.document.write(`
+                <!DOCTYPE html>
+                <html lang="ar" dir="rtl">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>خطتي للقدرات - ${appState.studentName}</title>
+                    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+                    <style>
+                        * { box-sizing: border-box; }
+                        body {
+                            font-family: 'Cairo', sans-serif;
+                            color: #0f172a;
+                            margin: 0;
+                            padding: 10px 14px;
+                            background: #f8fafc;
+                        }
+                        .top-toolbar {
+                            background: #ffffff;
+                            border: 1px solid #cbd5e1;
+                            border-radius: 12px;
+                            padding: 8px 14px;
+                            margin-bottom: 10px;
+                            display: flex;
+                            align-items: center;
+                            justify-content: space-between;
+                            flex-wrap: wrap;
+                            gap: 10px;
+                        }
+                        .btn-print {
+                            background: #0077c8;
+                            color: #fff;
+                            border: none;
+                            padding: 7px 16px;
+                            border-radius: 9px;
+                            font-family: 'Cairo', sans-serif;
+                            font-weight: 800;
+                            font-size: 12.5px;
+                            cursor: pointer;
+                        }
+                        .btn-print:hover { background: #005fa3; }
+                        .sheet-header {
+                            background: linear-gradient(135deg, #0077c8, #0284c7);
+                            color: #fff;
+                            border-radius: 12px;
+                            padding: 8px 16px;
+                            margin-bottom: 10px;
+                            display: flex;
+                            align-items: center;
+                            justify-content: space-between;
+                            gap: 12px;
+                            flex-wrap: wrap;
+                        }
+                        .sheet-brand {
+                            display: flex;
+                            align-items: center;
+                            gap: 10px;
+                        }
+                        .sheet-icon {
+                            width: 32px;
+                            height: 32px;
+                            border-radius: 9px;
+                            background: #ffffff;
+                            color: #0077c8;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            font-weight: 900;
+                            font-size: 17px;
+                            flex-shrink: 0;
+                        }
+                        .sheet-title h1 {
+                            margin: 0;
+                            font-size: 16px;
+                            font-weight: 900;
+                        }
+                        .sheet-meta {
+                            font-size: 11px;
+                            color: #e0f2fe;
+                            font-weight: 700;
+                        }
+                        .sheet-pill {
+                            background: rgba(255, 255, 255, 0.18);
+                            border: 1px solid rgba(255, 255, 255, 0.35);
+                            padding: 4px 12px;
+                            border-radius: 999px;
+                            font-size: 11px;
+                            font-weight: 800;
+                        }
+                        /* شبكة المربعات المتجاورة في شاشة واحدة */
+                        .days-grid {
+                            display: grid;
+                            grid-template-columns: repeat(${colsCount}, minmax(0, 1fr));
+                            gap: 6px;
+                            align-items: stretch;
+                        }
+                        @media (max-width: 1100px) {
+                            .days-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+                        }
+                        @media (max-width: 640px) {
+                            .days-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+                        }
+                        .day-card {
+                            background: #ffffff;
+                            border: 1.5px solid #bfdbfe;
+                            border-radius: 9px;
+                            display: flex;
+                            flex-direction: column;
+                            overflow: hidden;
+                            page-break-inside: avoid;
+                            break-inside: avoid;
+                        }
+                        .final-card {
+                            border-color: #f59e0b;
+                            background: #fffdf7;
+                        }
+                        .day-card-head {
+                            background: #0077c8;
+                            color: #ffffff;
+                            padding: 3px 6px;
+                            display: flex;
+                            align-items: center;
+                            justify-content: space-between;
+                            font-size: 10px;
+                            font-weight: 900;
+                        }
+                        .final-card .day-card-head {
+                            background: #d97706;
+                        }
+                        .day-hrs {
+                            background: rgba(255, 255, 255, 0.22);
+                            padding: 0 5px;
+                            border-radius: 999px;
+                            font-size: 8.5px;
+                        }
+                        .day-phase-sub {
+                            background: #eff6ff;
+                            color: #1e40af;
+                            font-size: 8px;
+                            font-weight: 800;
+                            padding: 2px 6px;
+                            border-bottom: 1px solid #dbeafe;
+                            white-space: nowrap;
+                            overflow: hidden;
+                            text-overflow: ellipsis;
+                        }
+                        .final-card .day-phase-sub {
+                            background: #fef3c7;
+                            color: #92400e;
+                            border-bottom-color: #fde68a;
+                        }
+                        .day-card-body {
+                            padding: 4px 6px;
+                            display: flex;
+                            flex-direction: column;
+                            gap: 3px;
+                            flex: 1;
+                        }
+                        .grid-task {
+                            display: flex;
+                            align-items: flex-start;
+                            gap: 4px;
+                            font-size: ${fontSizePx}px;
+                            line-height: 1.3;
+                            font-weight: 700;
+                            color: #1e293b;
+                            cursor: pointer;
+                            padding: 1.5px 3px;
+                            border-radius: 4px;
+                        }
+                        .grid-task.is-prac {
+                            padding-right: 8px;
+                            background: #f1f5f9;
+                            border-right: 2px solid #0077c8;
+                        }
+                        .grid-task input[type="checkbox"] {
+                            width: 10px;
+                            height: 10px;
+                            margin-top: 1.5px;
+                            accent-color: #0077c8;
+                            flex-shrink: 0;
+                            cursor: pointer;
+                        }
+                        .grid-task.done-row .t-name {
+                            text-decoration: line-through;
+                            color: #94a3b8;
+                        }
+                        @page {
+                            size: A4 landscape;
+                            margin: 5mm;
+                        }
+                        @media print {
+                            body {
+                                background: #ffffff;
+                                padding: 0;
+                                -webkit-print-color-adjust: exact;
+                                print-color-adjust: exact;
+                            }
+                            .top-toolbar { display: none !important; }
+                            .days-grid {
+                                grid-template-columns: repeat(${colsCount}, minmax(0, 1fr)) !important;
+                                gap: 4px;
+                            }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="top-toolbar">
+                        <span style="font-size:12px;font-weight:800;color:#334155;">💡 خريطتك الكاملة في شاشة واحدة: يمكنك التأشير مباشرة على مربعات الدروس أو حفظها كـ PDF (أفقي Landscape):</span>
+                        <button class="btn-print" onclick="window.print()">🖨️ حفظ / طباعة الخطة PDF</button>
+                    </div>
+
+                    <div class="sheet-header">
+                        <div class="sheet-brand">
+                            <div class="sheet-icon">✓</div>
+                            <div class="sheet-title">
+                                <h1>خطتي للقدرات — خريطة المذاكرة والمتابعة (Checklist)</h1>
+                                <div class="sheet-meta">الطالب: ${appState.studentName} • الهدف: ${goalLabels[appState.targetGoal]} • المعدل اليومي: ${appState.dailyHours} ساعة • إجمالي الخطة: ${appState.totalDays} يوم</div>
+                            </div>
+                        </div>
+                        <span class="sheet-pill">مجانية لمشتركي المخيم</span>
+                    </div>
+
+                    <div class="days-grid">
+                        ${cardsHtml}
+                    </div>
+                </body>
+                </html>
+            `);
+            printWin.document.close();
+        }
+
+        // =========================================================================
+        // إدارة الواجهة والتحديثات
+        // =========================================================================
+        function saveState() {
+            try {
+                localStorage.setItem('khuttati_qudurat_dalilk_blue_final', JSON.stringify(appState));
+            } catch (e) {}
+        }
+
+        function showOnboarding() {
+            document.getElementById('onboardingScreen').classList.remove('hidden');
+            document.getElementById('dashboardScreen').classList.add('hidden');
+            document.getElementById('newPlanHeaderBtn').classList.add('hidden');
+            updateOnboardingCalculation();
+        }
+
+        function showDashboard() {
+            document.getElementById('onboardingScreen').classList.add('hidden');
+            document.getElementById('dashboardScreen').classList.remove('hidden');
+            document.getElementById('newPlanHeaderBtn').classList.remove('hidden');
+            renderDashboard();
+        }
+
+        function renderDashboard() {
+            document.getElementById('welcomeStudentTitle').textContent = `أهلاً بك يا ${appState.studentName} 👋`;
+            const goalNames = { '80': 'هدف +80', '90': 'هدف +90', '95': 'هدف +95', '100': 'هدف 100' };
+            document.getElementById('goalBadge').textContent = goalNames[appState.targetGoal] || 'هدف +80';
+            document.getElementById('hoursBadge').textContent = `${appState.dailyHours} ساعات يوميًا`;
+            document.getElementById('totalSessionsBadge').textContent = `إجمالي المسار: ${getBaseSessionsCountForGoal(appState.targetGoal)} جلسة قياسية`;
+
+            if (appState.reminderTime) {
+                document.getElementById('dailyReminderTimeInput').value = appState.reminderTime;
+            }
+            if (appState.reminderEnabled) {
+                document.getElementById('reminderActiveBadge').classList.remove('hidden');
+            }
+
+            let totalTasks = 0;
+            let completedTasks = 0;
+            appState.days.forEach(day => {
+                day.tasks.forEach(t => {
+                    totalTasks++;
+                    if (t.completed) completedTasks++;
+                });
+            });
+
+            const overallPercent = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+            document.getElementById('overallProgressText').textContent = `${overallPercent}%`;
+            document.getElementById('overallProgressBar').style.width = `${overallPercent}%`;
+            document.getElementById('tasksCountSummary').textContent = `أنجزت ${completedTasks} من أصل ${totalTasks} درس وتدريب في خطتك`;
+            document.getElementById('remainingDaysStat').textContent = `${appState.days.length} يوم`;
+
+            // رسم أزرار الأيام
+            const daysContainer = document.getElementById('daysTabsContainer');
+            daysContainer.innerHTML = '';
+            document.getElementById('planLimitHint').textContent = `إجمالي خطتك: ${appState.days.length} يومًا (آخر ٧ أيام: الأسبوع النهائي)`;
+
+            appState.days.forEach((day, idx) => {
+                const isSelected = idx === appState.selectedDayIndex;
+                const dayDone = day.tasks.length > 0 && day.tasks.every(t => t.completed);
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+
+                let cls = 'shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold border transition flex items-center gap-1.5 cursor-pointer ';
+                if (isSelected) {
+                    cls += 'bg-blue-600 text-white border-blue-600 shadow-xs';
+                } else if (dayDone) {
+                    cls += 'bg-sky-50 text-sky-700 border-sky-200';
+                } else if (day.isFinalWeek) {
+                    cls += 'bg-amber-50/60 text-amber-900 border-amber-300 hover:bg-amber-100';
+                } else {
+                    cls += 'bg-white text-slate-700 border-slate-300 hover:border-blue-500';
+                }
+                btn.className = cls;
+
+                btn.onclick = () => {
+                    appState.selectedDayIndex = idx;
+                    saveState();
+                    renderDashboard();
+                };
+
+                btn.innerHTML = `
+                    <span>اليوم ${day.dayNumber}</span>
+                    ${day.isFinalWeek ? '<span>🔥</span>' : ''}
+                    ${dayDone ? '<span>✓</span>' : ''}
+                `;
+                daysContainer.appendChild(btn);
+            });
+
+            // عرض تفاصيل اليوم المختار
+            const currentDay = appState.days[appState.selectedDayIndex] || appState.days[0];
+            document.getElementById('selectedDayPhaseBadge').textContent = currentDay.phase;
+            document.getElementById('selectedDayTitle').textContent = `مهام اليوم ${currentDay.dayNumber}`;
+            document.getElementById('selectedDayDuration').textContent = `⏱️ المخصص لليوم: ${currentDay.estimatedHours} ساعة`;
+
+            const dayCompletedCount = currentDay.tasks.filter(t => t.completed).length;
+            const dayPercent = currentDay.tasks.length > 0 ? Math.round((dayCompletedCount / currentDay.tasks.length) * 100) : 0;
+            document.getElementById('todayProgressStat').textContent = `${dayPercent}%`;
+
+            // عرض بطاقات الدروس والتدريبات
+            const tasksContainer = document.getElementById('tasksListContainer');
+            tasksContainer.innerHTML = '';
+
+            currentDay.tasks.forEach((task) => {
+                const isPractice = task.type === 'practice';
+                const tagClass = task.color === 'amber'
+                    ? 'bg-amber-100 text-amber-900'
+                    : (isPractice ? 'bg-sky-100 text-sky-800' : 'bg-blue-50 text-blue-700');
+                const lessonUrl = task.url || DALILK_HOME;
+
+                const card = document.createElement('div');
+                card.className = `p-4 rounded-2xl border transition flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                    isPractice ? 'mr-0 sm:mr-5 bg-slate-50/90 border-r-4 border-r-blue-600 border-slate-200' : 'bg-white border-slate-200 hover:border-blue-300'
+                } ${task.completed ? 'opacity-75 bg-slate-100' : ''}`;
+
+                card.innerHTML = `
+                    <div class="flex items-start gap-3 flex-1 cursor-pointer" data-toggle-id="${task.id}">
+                        <div class="mt-0.5 w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 text-xs font-black ${
+                            task.completed ? 'bg-blue-600 border-blue-600 text-white' : 'border-slate-300 bg-white'
+                        }">
+                            ${task.completed ? '✓' : ''}
+                        </div>
+                        <div>
+                            <p class="text-sm font-extrabold mb-1 ${task.completed ? 'line-through text-slate-400' : 'text-slate-900'}">${task.title}</p>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md ${tagClass}">${task.tag}</span>
+                                <span class="text-[11px] text-slate-500">${task.sessionHint || ''}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-1.5 shrink-0 mr-8 sm:mr-0">
+                        <a href="${lessonUrl}" target="_blank" rel="noopener noreferrer"
+                            class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-extrabold transition">
+                            افتح في دليلك ↗
+                        </a>
+                        <button type="button" data-edit-id="${task.id}"
+                            class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer" title="تعديل الرابط">
+                            🔗
+                        </button>
+                        <button type="button" data-timer-id="${task.id}"
+                            class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition cursor-pointer">
+                            ▶ ابدأ
+                        </button>
+                    </div>
+                `;
+
+                card.querySelector('[data-toggle-id]').onclick = () => toggleTaskCompletion(task.id);
+                card.querySelector('[data-edit-id]').onclick = () => openEditLinkModal(task.id);
+                card.querySelector('[data-timer-id]').onclick = () => startTaskInTimer(task.id, task.title, 25);
+
+                tasksContainer.appendChild(card);
+            });
+        }
+
+        function toggleTaskCompletion(taskId) {
+            const currentDay = appState.days[appState.selectedDayIndex];
+            const task = currentDay.tasks.find(t => t.id === taskId);
+            if (!task) return;
+            task.completed = !task.completed;
+            saveState();
+            renderDashboard();
+
+            if (task.completed && currentDay.tasks.every(t => t.completed)) {
+                showToast(`ممتاز يا ${appState.studentName}! أتممت جميع دروس وتدريبات اليوم ${currentDay.dayNumber} 🎉`);
+            }
+        }
+
+        // =========================================================================
+        // الأحداث والنوافذ المنبثقة والمؤقت
+        // =========================================================================
+        document.querySelectorAll('#targetGoalGroup .goal-card').forEach(btn => {
+            btn.onclick = () => {
+                appState.targetGoal = btn.dataset.goal;
+                document.querySelectorAll('#targetGoalGroup .goal-card').forEach(el => {
+                    el.classList.remove('active', 'border-blue-600', 'bg-blue-50/70');
+                    el.classList.add('border-slate-200', 'bg-white');
+                    el.querySelector('.check-icon').textContent = '';
+                });
+                btn.classList.remove('border-slate-200', 'bg-white');
+                btn.classList.add('active', 'border-blue-600', 'bg-blue-50/70');
+                btn.querySelector('.check-icon').textContent = '✓';
+                updateOnboardingCalculation();
+            };
+        });
+
+        document.querySelectorAll('#hoursGroup .hour-btn').forEach(btn => {
+            btn.onclick = () => {
+                appState.dailyHours = parseFloat(btn.dataset.hours);
+                document.querySelectorAll('#hoursGroup .hour-btn').forEach(el => {
+                    el.className = 'hour-btn py-2.5 px-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-extrabold text-slate-700 hover:bg-slate-50 transition cursor-pointer';
+                });
+                btn.className = 'hour-btn active py-2.5 px-2 rounded-xl border-2 border-blue-600 bg-blue-50 text-xs sm:text-sm font-extrabold text-blue-700 transition cursor-pointer';
+                updateOnboardingCalculation();
+            };
+        });
+
+        document.getElementById('daysRangeInput').oninput = function () {
+            updateOnboardingCalculation(parseInt(this.value, 10));
+        };
+
+        document.getElementById('createPlanSubmitBtn').onclick = () => {
+            const nameVal = document.getElementById('studentNameInput').value.trim();
+            appState.studentName = nameVal || 'بطل القدرات';
+            appState.days = buildPlanDays();
+            appState.selectedDayIndex = 0;
+            appState.hasPlan = true;
+            saveState();
+            showDashboard();
+            startDailyReminderWatcher();
+            showToast('تم بناء خطتك الذكية وربطها بدروس وتدريبات منصة دليلك!');
+        };
+
+        document.getElementById('newPlanHeaderBtn').onclick = () => {
+            appState.hasPlan = false;
+            saveState();
+            showOnboarding();
+        };
+
+        document.getElementById('downloadPdfBtn').onclick = exportPlanToPrintablePDF;
+
+        document.getElementById('customTaskForm').onsubmit = (e) => {
+            e.preventDefault();
+            const title = document.getElementById('customTaskInput').value.trim();
+            const url = document.getElementById('customTaskUrlInput').value.trim();
+            if (!title) return;
+
+            const currentDay = appState.days[appState.selectedDayIndex];
+            currentDay.tasks.push({
+                id: `custom-${Date.now()}`,
+                title,
+                sessionHint: 'مهمة إضافية',
+                type: 'lesson',
+                tag: 'مهمة مخصصة',
+                color: 'blue',
+                url: url || DALILK_HOME,
+                defaultUrl: DALILK_HOME,
+                completed: false
+            });
+
+            document.getElementById('customTaskInput').value = '';
+            document.getElementById('customTaskUrlInput').value = '';
+            saveState();
+            renderDashboard();
+            showToast('تمت إضافة المهمة لجدول اليوم.');
+        };
+
+        // نافذة إعادة الجدولة
+        document.getElementById('openRescheduleBtn').onclick = () => {
+            document.getElementById('modalGoalSelect').value = appState.targetGoal;
+            document.getElementById('modalHoursSelect').value = String(appState.dailyHours);
+            const m = document.getElementById('rescheduleModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        };
+
+        const closeReschedule = () => {
+            const m = document.getElementById('rescheduleModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        };
+        document.getElementById('closeRescheduleBtn').onclick = closeReschedule;
+        document.getElementById('cancelRescheduleBtn').onclick = closeReschedule;
+
+        document.getElementById('handleMissedDayBtn').onclick = () => {
+            const idx = appState.selectedDayIndex;
+            const currentDay = appState.days[idx];
+            const incomplete = currentDay.tasks.filter(t => !t.completed);
+
+            if (incomplete.length === 0) {
+                showToast('جميع مهام هذا اليوم مكتملة بالفعل!');
+                closeReschedule();
+                return;
+            }
+            if (idx >= appState.days.length - 1) {
+                showToast('هذا هو اليوم الأخير في خطتك.');
+                closeReschedule();
+                return;
+            }
+
+            currentDay.tasks = currentDay.tasks.filter(t => t.completed);
+            let target = idx + 1;
+            incomplete.forEach(t => {
+                appState.days[target].tasks.push({
+                    ...t,
+                    id: `${t.id}-moved-${Date.now()}`,
+                    tag: `${t.tag} (مُرحّل)`
+                });
+                target++;
+                if (target >= appState.days.length) target = idx + 1;
+            });
+
+            appState.selectedDayIndex = idx + 1;
+            saveState();
+            closeReschedule();
+            renderDashboard();
+            showToast(`تم ترحيل ${incomplete.length} مهمة وتوزيعها على الأيام القادمة!`);
+        };
+
+        document.getElementById('applySettingsUpdateBtn').onclick = () => {
+            appState.targetGoal = document.getElementById('modalGoalSelect').value;
+            appState.dailyHours = parseFloat(document.getElementById('modalHoursSelect').value);
+            appState.totalDays = computeRecommendedDays(appState.targetGoal, appState.dailyHours);
+            appState.days = buildPlanDays();
+            appState.selectedDayIndex = 0;
+            saveState();
+            closeReschedule();
+            renderDashboard();
+            showToast(`تم تحديث الخطة لهدف +${appState.targetGoal} بمعدل ${appState.dailyHours} ساعة يوميًا (${appState.totalDays} يومًا).`);
+        };
+
+        // نافذة تعديل الرابط
+        function openEditLinkModal(taskId) {
+            const currentDay = appState.days[appState.selectedDayIndex];
+            const task = currentDay.tasks.find(t => t.id === taskId);
+            if (!task) return;
+            editingTaskId = taskId;
+            document.getElementById('editLinkTaskTitle').textContent = task.title;
+            document.getElementById('lessonUrlField').value = task.url || task.defaultUrl || DALILK_HOME;
+            const m = document.getElementById('editLinkModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        const closeEditLink = () => {
+            editingTaskId = null;
+            const m = document.getElementById('editLinkModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        };
+        document.getElementById('closeEditLinkBtn').onclick = closeEditLink;
+
+        document.getElementById('saveEditedLinkBtn').onclick = () => {
+            if (!editingTaskId) return;
+            const currentDay = appState.days[appState.selectedDayIndex];
+            const task = currentDay.tasks.find(t => t.id === editingTaskId);
+            const newUrl = document.getElementById('lessonUrlField').value.trim();
+            if (task && newUrl) {
+                task.url = newUrl;
+                saveState();
+                renderDashboard();
+                showToast('تم حفظ الرابط الجديد بنجاح!');
+            }
+            closeEditLink();
+        };
+
+        document.getElementById('resetDefaultLinkBtn').onclick = () => {
+            if (!editingTaskId) return;
+            const currentDay = appState.days[appState.selectedDayIndex];
+            const task = currentDay.tasks.find(t => t.id === editingTaskId);
+            if (task) {
+                task.url = task.defaultUrl || DALILK_HOME;
+                document.getElementById('lessonUrlField').value = task.url;
+                saveState();
+                renderDashboard();
+                showToast('تمت استعادة رابط منصة دليلك الافتراضي.');
+            }
+        };
+
+        // التذكير اليومي
+        document.getElementById('enableReminderBtn').onclick = async () => {
+            const timeVal = document.getElementById('dailyReminderTimeInput').value || '16:00';
+            appState.reminderTime = timeVal;
+            appState.reminderEnabled = true;
+            saveState();
+            document.getElementById('reminderActiveBadge').classList.remove('hidden');
+            playAlarmChime(false);
+
+            if ('Notification' in window) {
+                try {
+                    const perm = await Notification.requestPermission();
+                    if (perm === 'granted') {
+                        new Notification('خطتي للقدرات ⏰', { body: `تم ضبط تذكير المذاكرة اليومي الساعة ${timeVal}` });
+                    }
+                } catch (_) {}
+            }
+            startDailyReminderWatcher();
+            showToast(`تم تفعيل التذكير اليومي الساعة ${timeVal}!`);
+        };
+
+        document.getElementById('gcalReminderBtn').onclick = () => {
+            const timeVal = document.getElementById('dailyReminderTimeInput').value || '16:00';
+            const [hh, mm] = timeVal.split(':');
+            const start = new Date();
+            start.setHours(parseInt(hh, 10), parseInt(mm, 10), 0, 0);
+            if (start.getTime() < Date.now()) start.setDate(start.getDate() + 1);
+            const end = new Date(start.getTime() + appState.dailyHours * 3600000);
+            const fmt = d => d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+            const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('مذاكرة القدرات - خطتي للقدرات')}&dates=${fmt(start)}/${fmt(end)}&details=${encodeURIComponent('جلسة مذاكرة القدرات اليومية على منصة دليلك: ' + DALILK_HOME)}&recur=${encodeURIComponent('RRULE:FREQ=DAILY;COUNT=' + appState.totalDays)}`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+        };
+
+        function startDailyReminderWatcher() {
+            if (reminderCheckInterval) clearInterval(reminderCheckInterval);
+            reminderCheckInterval = setInterval(() => {
+                if (!appState.reminderEnabled || !appState.reminderTime) return;
+                const now = new Date();
+                const cur = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+                if (cur === appState.reminderTime && now.getSeconds() === 0) {
+                    playAlarmChime(false);
+                    showToast(`⏰ حان موعد مذاكرة القدرات اليومية (${appState.reminderTime})!`);
+                }
+            }, 1000);
+        }
+
+        // المؤقت الذكي وصوت التنبيه
+        function playAlarmChime(loop = false) {
+            try {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (!Ctx) return;
+                const ctx = new Ctx();
+                const beep = () => {
+                    [659.25, 880, 1046.5].forEach((f, i) => {
+                        const o = ctx.createOscillator();
+                        const g = ctx.createGain();
+                        o.frequency.setValueAtTime(f, ctx.currentTime + i * 0.22);
+                        g.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.22);
+                        g.gain.exponentialRampToValueAtTime(0.3, ctx.currentTime + i * 0.22 + 0.04);
+                        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.22 + 0.35);
+                        o.connect(g);
+                        g.connect(ctx.destination);
+                        o.start(ctx.currentTime + i * 0.22);
+                        o.stop(ctx.currentTime + i * 0.22 + 0.38);
+                    });
+                };
+                beep();
+                if (loop) {
+                    if (alarmRepeatInterval) clearInterval(alarmRepeatInterval);
+                    alarmRepeatInterval = setInterval(beep, 2400);
+                }
+            } catch (_) {}
+        }
+
+        function updateTimerDisplay() {
+            const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+            const s = String(timerSeconds % 60).padStart(2, '0');
+            document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+        }
+
+        function startTaskInTimer(id, title, mins) {
+            pauseTimer();
+            activeTimerTaskId = id;
+            document.getElementById('activeTimerTaskName').textContent = title;
+            timerSeconds = mins * 60;
+            updateTimerDisplay();
+            toggleTimer();
+        }
+
+        function toggleTimer() {
+            const btn = document.getElementById('startPauseTimerBtn');
+            const status = document.getElementById('timerStatusLabel');
+            if (isTimerRunning) {
+                pauseTimer();
+            } else {
+                isTimerRunning = true;
+                btn.textContent = 'إيقاف مؤقت';
+                status.textContent = 'جلسة تركيز نشطة...';
+                timerInterval = setInterval(() => {
+                    if (timerSeconds > 0) {
+                        timerSeconds--;
+                        updateTimerDisplay();
+                    } else {
+                        pauseTimer();
+                        status.textContent = 'انتهى الوقت!';
+                        playAlarmChime(true);
+                        document.getElementById('alarmCompletedTaskLabel').textContent =
+                            `أتممت جلسة: "${document.getElementById('activeTimerTaskName').textContent}"`;
+                        const m = document.getElementById('alarmCompleteModal');
+                        m.classList.remove('hidden');
+                        m.classList.add('flex');
+                    }
+                }, 1000);
+            }
+        }
+
+        function pauseTimer() {
+            isTimerRunning = false;
+            clearInterval(timerInterval);
+            document.getElementById('startPauseTimerBtn').textContent = 'ابدأ المؤقت';
+            document.getElementById('timerStatusLabel').textContent = 'متوقف مؤقتًا';
+        }
+
+        document.querySelectorAll('.preset-mins-btn').forEach(b => {
+            b.onclick = () => {
+                pauseTimer();
+                activeTimerTaskId = null;
+                timerSeconds = parseInt(b.dataset.mins, 10) * 60;
+                updateTimerDisplay();
+            };
+        });
+
+        document.getElementById('startPauseTimerBtn').onclick = toggleTimer;
+        document.getElementById('resetTimerBtn').onclick = () => {
+            pauseTimer();
+            if (alarmRepeatInterval) clearInterval(alarmRepeatInterval);
+            activeTimerTaskId = null;
+            timerSeconds = 25 * 60;
+            updateTimerDisplay();
+            document.getElementById('timerStatusLabel').textContent = 'جاهز للانطلاق';
+        };
+        document.getElementById('testSoundBtn').onclick = () => playAlarmChime(false);
+
+        const closeAlarm = () => {
+            if (alarmRepeatInterval) clearInterval(alarmRepeatInterval);
+            const m = document.getElementById('alarmCompleteModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        };
+        document.getElementById('closeAlarmOnlyBtn').onclick = closeAlarm;
+        document.getElementById('markTimerTaskDoneBtn').onclick = () => {
+            if (activeTimerTaskId) {
+                toggleTaskCompletion(activeTimerTaskId);
+                activeTimerTaskId = null;
+            }
+            closeAlarm();
+        };
+
+        function showToast(msg) {
+            const wrap = document.getElementById('toastContainer');
+            const item = document.createElement('div');
+            item.className = 'pointer-events-auto bg-slate-900 text-white border-r-4 border-blue-600 px-4 py-3 rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-between gap-3 shadow-xl animate-fade-in';
+            item.innerHTML = `<span>${msg}</span><button type="button" class="text-slate-400 hover:text-white cursor-pointer">✕</button>`;
+            item.querySelector('button').onclick = () => item.remove();
+            wrap.appendChild(item);
+            setTimeout(() => item.remove(), 4200);
+        }
+
+        window.onload = () => {
+            try {
+                const saved = localStorage.getItem('khuttati_qudurat_dalilk_blue_final');
+                if (saved) {
+                    appState = { ...appState, ...JSON.parse(saved) };
+                    if (appState.hasPlan && appState.days.length > 0) {
+                        showDashboard();
+                        startDailyReminderWatcher();
+                        return;
+                    }
+                }
+            } catch (_) {}
+            showOnboarding();
+        };
+    </script>
+</body>
+</html>
