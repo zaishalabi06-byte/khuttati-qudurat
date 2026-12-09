@@ -462,6 +462,25 @@
     </div>
 
     <!-- =========================================================
+         نافذة التذكير اليومي (يرن 3 مرات متتالية)
+         ========================================================= -->
+    <div id="dailyReminderModal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border-2 border-blue-600 text-center animate-fade-in">
+            <div class="text-4xl mb-3">⏰</div>
+            <h3 class="text-xl font-black text-slate-900 mb-2">حان وقت خطتك للقدرات!</h3>
+            <p id="dailyReminderModalText" class="text-sm text-slate-600 mb-6 leading-relaxed"></p>
+            <div class="space-y-2.5">
+                <button type="button" id="startStudyFromReminderBtn" class="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm transition cursor-pointer">
+                    🚀 ابدأ المذاكرة الآن
+                </button>
+                <button type="button" id="stopDailyReminderBtn" class="w-full py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition cursor-pointer">
+                    إيقاف التنبيه ✕
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
          المنطق البرمجي وقاعدة بيانات دروس منصة دليلك (المحوسب فقط)
          ========================================================= -->
     <script>
@@ -1970,25 +1989,89 @@
             window.open(url, '_blank', 'noopener,noreferrer');
         };
 
+        let dailyRingTimeouts = [];
+        let isDailyAlarmRinging = false;
+        let lastTriggeredMinute = '';
+
+        function triggerTripleDailyReminder(timeStr) {
+            stopDailyReminderAlarm();
+            isDailyAlarmRinging = true;
+            const currentDay = appState.days[appState.selectedDayIndex] || appState.days[0];
+            const dayNum = currentDay ? currentDay.dayNumber : 1;
+            document.getElementById('dailyReminderModalText').textContent =
+                `حان الآن موعد مذاكرتك اليومية (${timeStr}) — اليوم ${dayNum}. هل أنت جاهز للانطلاق؟`;
+
+            const m = document.getElementById('dailyReminderModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+
+            // يرن 3 مرات متتالية ورا بعض
+            playAlarmChime(false);
+            dailyRingTimeouts.push(setTimeout(() => { if (isDailyAlarmRinging) playAlarmChime(false); }, 2200));
+            dailyRingTimeouts.push(setTimeout(() => { if (isDailyAlarmRinging) playAlarmChime(false); }, 4400));
+        }
+
+        function stopDailyReminderAlarm() {
+            isDailyAlarmRinging = false;
+            dailyRingTimeouts.forEach(id => clearTimeout(id));
+            dailyRingTimeouts = [];
+            const m = document.getElementById('dailyReminderModal');
+            if (m) {
+                m.classList.add('hidden');
+                m.classList.remove('flex');
+            }
+        }
+
+        document.getElementById('stopDailyReminderBtn').onclick = () => {
+            stopDailyReminderAlarm();
+            showToast('تم إيقاف تنبيه التذكير.');
+        };
+
+        document.getElementById('startStudyFromReminderBtn').onclick = () => {
+            stopDailyReminderAlarm();
+            const currentDay = appState.days[appState.selectedDayIndex] || appState.days[0];
+            const firstIncomplete = currentDay && currentDay.tasks.find(t => !t.completed);
+            if (firstIncomplete) {
+                startTaskInTimer(firstIncomplete.id, firstIncomplete.title, 25);
+            } else {
+                if (!isTimerRunning) toggleTimer();
+            }
+            showToast('تم بدء جلسة المذاكرة والمؤقت — بالتوفيق يا بطل! 🚀');
+        };
+
         function startDailyReminderWatcher() {
             if (reminderCheckInterval) clearInterval(reminderCheckInterval);
             reminderCheckInterval = setInterval(() => {
                 if (!appState.reminderEnabled || !appState.reminderTime) return;
                 const now = new Date();
                 const cur = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-                if (cur === appState.reminderTime && now.getSeconds() === 0) {
-                    playAlarmChime(false);
-                    showToast(`⏰ حان موعد مذاكرة القدرات اليومية (${appState.reminderTime})!`);
+                const todayKey = `${now.toDateString()}-${cur}`;
+                if (cur === appState.reminderTime && lastTriggeredMinute !== todayKey) {
+                    lastTriggeredMinute = todayKey;
+                    triggerTripleDailyReminder(appState.reminderTime);
                 }
             }, 1000);
         }
+
+        // تفعيل الصوت تلقائياً مع أول ضغطة للطالب في الصفحة
+        let sharedAudioCtx = null;
+        document.addEventListener('click', function unlockAudioCtx() {
+            try {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (Ctx && !sharedAudioCtx) sharedAudioCtx = new Ctx();
+                if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
+            } catch (_) {}
+            document.removeEventListener('click', unlockAudioCtx);
+        }, { once: true });
 
         // المؤقت الذكي وصوت التنبيه
         function playAlarmChime(loop = false) {
             try {
                 const Ctx = window.AudioContext || window.webkitAudioContext;
                 if (!Ctx) return;
-                const ctx = new Ctx();
+                if (!sharedAudioCtx) sharedAudioCtx = new Ctx();
+                if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
+                const ctx = sharedAudioCtx;
                 const beep = () => {
                     [659.25, 880, 1046.5].forEach((f, i) => {
                         const o = ctx.createOscillator();
