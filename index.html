@@ -42,9 +42,19 @@
         .animate-fade-in {
             animation: fadeIn 0.3s ease-out forwards;
         }
+        body {
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        input, select, textarea {
+            user-select: text;
+            -webkit-user-select: text;
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-blue-100 selection:text-blue-900">
+
+    
 
     <!-- الشريط العلوي (Navbar) -->
     <header class="bg-[#0077c8] text-white border-b border-blue-700 sticky top-0 z-30 shadow-sm">
@@ -343,19 +353,30 @@
                             <strong class="text-sm sm:text-base font-black text-slate-900">⏰ تذكير المذاكرة اليومي</strong>
                             <span id="reminderActiveBadge" class="hidden text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-600 border border-blue-200">مفعّل</span>
                         </div>
-                        <p class="text-xs text-slate-500 leading-relaxed">حدّد وقت مذاكرتك اليومي وسنذكّرك أو نضيفه مباشرة لتقويم Google.</p>
+                        <p class="text-xs text-slate-500 leading-relaxed">حدّد وقت مذاكرتك اليومي وسنذكّرك بصوت منبّه مستمر حتى تضغط «وقف التذكير»، أو أضفه لتقويمك.</p>
                         <input type="time" id="dailyReminderTimeInput" value="16:00"
                             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 font-extrabold text-sm text-slate-800">
+                        <label class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 cursor-pointer select-none">
+                            <span class="text-xs font-extrabold text-slate-800">🔊 تشغيل صوت المنبّه المستمر عند التذكير</span>
+                            <input type="checkbox" id="reminderSoundToggle" checked class="w-4 h-4 accent-blue-600 cursor-pointer">
+                        </label>
                         <div class="space-y-2 pt-1">
                             <button type="button" id="enableReminderBtn"
                                 class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs sm:text-sm transition cursor-pointer">
-                                🔔 تفعيل إشعار التذكير
+                                🔔 تفعيل التذكير اليومي
                             </button>
                             <button type="button" id="gcalReminderBtn"
                                 class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-xs sm:text-sm transition cursor-pointer">
                                 📅 أضف للتقويم (Google Calendar)
                             </button>
+                            <button type="button" id="icsReminderBtn"
+                                class="w-full py-2.5 px-4 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 font-extrabold text-xs sm:text-sm transition cursor-pointer">
+                                📲 تحميل تذكير تقويم الهاتف (آيفون / أندرويد .ics)
+                            </button>
                         </div>
+                        <p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-2.5 leading-relaxed font-semibold">
+                            💡 يعمل التذكير وصوت المنبّه تلقائيًا حتى لو انتقلت لصفحة أو تبويب آخر في المتصفح، ولن يتوقف الرنين حتى تضغط «وقف التذكير». وإذا أغلقت التطبيق بالكامل استخدم زر تقويم الهاتف.
+                        </p>
                     </div>
                 </div>
             </div>
@@ -462,7 +483,7 @@
     </div>
 
     <!-- =========================================================
-         نافذة التذكير اليومي (يرن 3 مرات متتالية)
+         نافذة التذكير اليومي (يرن باستمرار حتى الإيقاف)
          ========================================================= -->
     <div id="dailyReminderModal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border-2 border-blue-600 text-center animate-fade-in">
@@ -474,7 +495,7 @@
                     🚀 ابدأ المذاكرة الآن
                 </button>
                 <button type="button" id="stopDailyReminderBtn" class="w-full py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition cursor-pointer">
-                    إيقاف التنبيه ✕
+                    وقف التذكير ✕
                 </button>
             </div>
         </div>
@@ -484,6 +505,8 @@
          المنطق البرمجي وقاعدة بيانات دروس منصة دليلك (المحوسب فقط)
          ========================================================= -->
     <script>
+        
+
         const DALILK_HOME = 'https://learn.dalilk.com/app/qs-camp/programs';
 
         // 1. أسابيع التأسيس (3 أسابيع = 21 جلسة قياسية × 3 ساعات)
@@ -1160,6 +1183,7 @@
             selectedDayIndex: 0,
             reminderTime: '16:00',
             reminderEnabled: false,
+            reminderSound: true,
             days: []
         };
 
@@ -1956,14 +1980,34 @@
             }
         };
 
-        // التذكير اليومي
+        // التذكير اليومي (يعمل في الخلفية عبر Web Worker ويرن باستمرار حتى الضغط على وقف التذكير)
+        const soundToggleEl = document.getElementById('reminderSoundToggle');
+        if (soundToggleEl) {
+            soundToggleEl.onchange = () => {
+                appState.reminderSound = soundToggleEl.checked;
+                saveState();
+                if (appState.reminderSound) {
+                    unlockAudioEngine();
+                    playAlarmChime(false);
+                    showToast('تم تفعيل صوت المنبّه للتذكير 🔊');
+                } else {
+                    showToast('تم كتم صوت المنبّه (سيظهر إشعار التذكير بدون صوت) 🔇');
+                }
+            };
+        }
+
         document.getElementById('enableReminderBtn').onclick = async () => {
             const timeVal = document.getElementById('dailyReminderTimeInput').value || '16:00';
             appState.reminderTime = timeVal;
             appState.reminderEnabled = true;
+            appState.reminderSound = soundToggleEl ? soundToggleEl.checked : true;
             saveState();
             document.getElementById('reminderActiveBadge').classList.remove('hidden');
-            playAlarmChime(false);
+
+            unlockAudioEngine();
+            if (appState.reminderSound) {
+                playAlarmChime(false);
+            }
 
             if ('Notification' in window) {
                 try {
@@ -1974,7 +2018,7 @@
                 } catch (_) {}
             }
             startDailyReminderWatcher();
-            showToast(`تم تفعيل التذكير اليومي الساعة ${timeVal}!`);
+            showToast(`تم تفعيل التذكير اليومي الساعة ${timeVal} (يعمل في الخلفية)!`);
         };
 
         document.getElementById('gcalReminderBtn').onclick = () => {
@@ -1989,32 +2033,95 @@
             window.open(url, '_blank', 'noopener,noreferrer');
         };
 
-        let dailyRingTimeouts = [];
+        document.getElementById('icsReminderBtn').onclick = () => {
+            const timeVal = document.getElementById('dailyReminderTimeInput').value || '16:00';
+            const [hh, mm] = timeVal.split(':');
+            const start = new Date();
+            start.setHours(parseInt(hh, 10), parseInt(mm, 10), 0, 0);
+            if (start.getTime() < Date.now()) start.setDate(start.getDate() + 1);
+            const end = new Date(start.getTime() + Math.max(1, appState.dailyHours) * 3600000);
+            const pad = n => String(n).padStart(2, '0');
+            const fmtLocal = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+            const countDays = Math.max(1, appState.totalDays || 28);
+            const icsLines = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//Khuttati Qudurat//Dalilk Camp//AR',
+                'CALSCALE:GREGORIAN',
+                'BEGIN:VEVENT',
+                `UID:khuttati-${Date.now()}@dalilk.com`,
+                `DTSTAMP:${fmtLocal(new Date())}`,
+                `DTSTART:${fmtLocal(start)}`,
+                `DTEND:${fmtLocal(end)}`,
+                `RRULE:FREQ=DAILY;COUNT=${countDays}`,
+                'SUMMARY:⏰ مذاكرة القدرات - خطتي للقدرات',
+                `DESCRIPTION:حان وقت جلسة مذاكرتك اليومية في مخيم القدرات. رابط المنصة: ${DALILK_HOME}`,
+                'BEGIN:VALARM',
+                'TRIGGER:-PT0M',
+                'ACTION:DISPLAY',
+                'DESCRIPTION:حان وقت خطتك للقدرات!',
+                'END:VALARM',
+                'END:VEVENT',
+                'END:VCALENDAR'
+            ].join('\r\n');
+
+            const blob = new Blob([icsLines], { type: 'text/calendar;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'khuttati-qudurat-reminder.ics';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(link.href);
+            showToast('تم تحميل ملف التذكير (.ics)! افتحه ليُضاف لتقويم جوالك مع منبّه يومي 📲');
+        };
+
+        let dailyAlarmLoopInterval = null;
         let isDailyAlarmRinging = false;
         let lastTriggeredMinute = '';
+        let bgReminderWorker = null;
 
-        function triggerTripleDailyReminder(timeStr) {
+        function triggerPersistentDailyReminder(timeStr) {
             stopDailyReminderAlarm();
             isDailyAlarmRinging = true;
             const currentDay = appState.days[appState.selectedDayIndex] || appState.days[0];
             const dayNum = currentDay ? currentDay.dayNumber : 1;
             document.getElementById('dailyReminderModalText').textContent =
-                `حان الآن موعد مذاكرتك اليومية (${timeStr}) — اليوم ${dayNum}. هل أنت جاهز للانطلاق؟`;
+                `حان الآن موعد مذاكرتك اليومية (${timeStr}) — اليوم ${dayNum}. اضغط «وقف التذكير» لإيقاف المنبّه.`;
 
             const m = document.getElementById('dailyReminderModal');
             m.classList.remove('hidden');
             m.classList.add('flex');
 
-            // يرن 3 مرات متتالية ورا بعض
-            playAlarmChime(false);
-            dailyRingTimeouts.push(setTimeout(() => { if (isDailyAlarmRinging) playAlarmChime(false); }, 2200));
-            dailyRingTimeouts.push(setTimeout(() => { if (isDailyAlarmRinging) playAlarmChime(false); }, 4400));
+            if ('Notification' in window && Notification.permission === 'granted') {
+                try {
+                    const notif = new Notification('⏰ حان وقت خطتك للقدرات!', {
+                        body: `موعد مذاكرتك اليومية (${timeStr}) — اليوم ${dayNum}. اضغط للعودة ووقف التذكير!`,
+                        tag: 'khuttati-daily-reminder',
+                        renotify: true,
+                        requireInteraction: true
+                    });
+                    notif.onclick = () => { window.focus(); notif.close(); };
+                } catch (_) {}
+            }
+
+            // يرن بصوت المنبه باستمرار (كل ثانيتين) ولا يتوقف إلا عند ضغط الطالب على "وقف التذكير"
+            if (appState.reminderSound !== false) {
+                playAlarmChime(false);
+                dailyAlarmLoopInterval = setInterval(() => {
+                    if (isDailyAlarmRinging && appState.reminderSound !== false) {
+                        playAlarmChime(false);
+                    }
+                }, 2000);
+            }
         }
 
         function stopDailyReminderAlarm() {
             isDailyAlarmRinging = false;
-            dailyRingTimeouts.forEach(id => clearTimeout(id));
-            dailyRingTimeouts = [];
+            if (dailyAlarmLoopInterval) {
+                clearInterval(dailyAlarmLoopInterval);
+                dailyAlarmLoopInterval = null;
+            }
             const m = document.getElementById('dailyReminderModal');
             if (m) {
                 m.classList.add('hidden');
@@ -2024,7 +2131,7 @@
 
         document.getElementById('stopDailyReminderBtn').onclick = () => {
             stopDailyReminderAlarm();
-            showToast('تم إيقاف تنبيه التذكير.');
+            showToast('تم وقف التذكير.');
         };
 
         document.getElementById('startStudyFromReminderBtn').onclick = () => {
@@ -2039,30 +2146,58 @@
             showToast('تم بدء جلسة المذاكرة والمؤقت — بالتوفيق يا بطل! 🚀');
         };
 
-        function startDailyReminderWatcher() {
-            if (reminderCheckInterval) clearInterval(reminderCheckInterval);
-            reminderCheckInterval = setInterval(() => {
-                if (!appState.reminderEnabled || !appState.reminderTime) return;
-                const now = new Date();
-                const cur = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-                const todayKey = `${now.toDateString()}-${cur}`;
-                if (cur === appState.reminderTime && lastTriggeredMinute !== todayKey) {
-                    lastTriggeredMinute = todayKey;
-                    triggerTripleDailyReminder(appState.reminderTime);
-                }
-            }, 1000);
+        function checkDailyReminderNow() {
+            if (!appState.reminderEnabled || !appState.reminderTime) return;
+            const now = new Date();
+            const cur = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            const todayKey = `${now.toDateString()}-${cur}`;
+            if (cur === appState.reminderTime && lastTriggeredMinute !== todayKey) {
+                lastTriggeredMinute = todayKey;
+                triggerPersistentDailyReminder(appState.reminderTime);
+            }
         }
 
-        // تفعيل الصوت تلقائياً مع أول ضغطة للطالب في الصفحة
+        function startDailyReminderWatcher() {
+            if (reminderCheckInterval) clearInterval(reminderCheckInterval);
+            if (bgReminderWorker) {
+                try { bgReminderWorker.terminate(); } catch (_) {}
+                bgReminderWorker = null;
+            }
+
+            // استخدام Web Worker حتى لا يقوم المتصفح بإبطاء المؤقت عند الانتقال لصفحة أو تبويب آخر
+            try {
+                const workerCode = 'setInterval(() => postMessage("tick"), 1000);';
+                const blob = new Blob([workerCode], { type: 'application/javascript' });
+                bgReminderWorker = new Worker(URL.createObjectURL(blob));
+                bgReminderWorker.onmessage = () => checkDailyReminderNow();
+            } catch (_) {
+                reminderCheckInterval = setInterval(checkDailyReminderNow, 1000);
+            }
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') {
+                    sharedAudioCtx.resume().catch(() => {});
+                }
+                checkDailyReminderNow();
+            }
+        });
+
+        // تفعيل محرك الصوت تلقائياً مع أول تفاعل للطالب في الصفحة حتى يعمل في الخلفية
         let sharedAudioCtx = null;
-        document.addEventListener('click', function unlockAudioCtx() {
+        function unlockAudioEngine() {
             try {
                 const Ctx = window.AudioContext || window.webkitAudioContext;
                 if (Ctx && !sharedAudioCtx) sharedAudioCtx = new Ctx();
-                if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
+                if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') {
+                    sharedAudioCtx.resume().catch(() => {});
+                }
             } catch (_) {}
-            document.removeEventListener('click', unlockAudioCtx);
-        }, { once: true });
+        }
+        ['click', 'touchstart', 'keydown'].forEach(evt => {
+            document.addEventListener(evt, unlockAudioEngine, { passive: true });
+        });
 
         // المؤقت الذكي وصوت التنبيه
         function playAlarmChime(loop = false) {
